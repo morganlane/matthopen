@@ -1,0 +1,75 @@
+{
+  "brand": "Matt Hopen",
+  "global": {
+    "font": "Helvetica Neue",
+    "fontUrl": "https://fonts.cdnfonts.com/css/helvetica-neue-55",
+    "background": "#ffffff",
+    "color": "#161616",
+    "sidebar": 255,
+    "contentWidth": 1080
+  },
+  "pages": [
+    {
+      "id": "home",
+      "name": "Home",
+      "sections": [
+        {
+          "id": "intro",
+          "type": "text",
+          "title": "Matt Hopen",
+          "body": "Selected artwork and photography.",
+          "style": {
+            "padding": 20,
+            "fontSize": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "name": "Gallery",
+      "sections": [
+        {
+          "id": "works",
+          "type": "gallery",
+          "title": "Selected Works",
+          "images": [],
+          "style": {
+            "columns": 3,
+            "gap": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "name": "About",
+      "sections": [
+        {
+          "id": "bio",
+          "type": "text",
+          "title": "About",
+          "body": "Artist information can be updated from the editor.",
+          "style": {
+            "padding": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "name": "Contact",
+      "sections": [
+        {
+          "id": "contact",
+          "type": "text",
+          "title": "Contact",
+          "body": "Please use the artist's official contact channels.",
+          "style": {
+            "padding": 20
+          }
+        }
+      ]
+    }
+  ]
+}

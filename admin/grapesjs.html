@@ -57,37 +57,76 @@ function pickPage(documentNode){
  return {site:site.innerHTML,nav:nav?.innerHTML||'',brand:brand?.innerHTML||'',css:[...documentNode.querySelectorAll('style')].filter(el=>el.id!=='mattBuilderCSS').map(el=>el.textContent).join('\n'),links:[...documentNode.querySelectorAll('link[rel="stylesheet"]')].map(x=>x.href),builderCSS:documentNode.querySelector('#mattBuilderCSS')?.textContent||''};
 }
 async function loadPage(pageId){
- if(loading)return;
- loading=true;status.textContent='Loading '+pageId+'…';
+ if(loading)return;loading=true;status.textContent='Loading actual website: '+pageId+'…';
+ let preview=null;
  try{
- const url=new URL('../?builder=1#/'+encodeURIComponent(pageId),location.href);
- // Fetch the real published HTML and the persisted builder override for this page.
- const r=await fetch('../index.html?builder='+Date.now(),{cache:'no-store'});
- if(!r.ok)throw Error('Could not load the website');
- const doc=new DOMParser().parseFromString(await r.text(),'text/html');
- source=pickPage(doc);
- let content=source.site, extraCss=source.builderCSS;
- try{const p=await fetch('../builder-pages/'+encodeURIComponent(pageId)+'.json?v='+Date.now(),{cache:'no-store'});
- if(p.ok){const saved=await p.json();if(saved.page===pageId&&saved.siteHtml){content=saved.siteHtml;extraCss=saved.css||'';source.nav=saved.navHtml||source.nav;source.brand=saved.brandHtml||source.brand}}}catch(e){console.warn('No saved builder page',e)}
- current=pageId;
- editor.setComponents(content);
- editor.setStyle(extraCss);
- const frame=editor.Canvas.getFrameEl();
- const frameDoc=frame?.contentDocument;
- if(frameDoc){
- const head=frameDoc.head;
- for(const href of source.links){const link=frameDoc.createElement('link');link.rel='stylesheet';link.href=href;head.appendChild(link)}
- const style=frameDoc.createElement('style');style.textContent=source.css;head.appendChild(style);
- }
- status.textContent='Editing '+pageId+' · select any element to change it';
- }catch(e){status.textContent='Load failed';notify(e.message,true)}finally{loading=false}
+   preview=document.createElement('iframe');
+   preview.style.cssText='position:fixed;left:-10000px;top:0;width:1440px;height:900px;visibility:hidden;pointer-events:none';
+   preview.setAttribute('aria-hidden','true');
+   const ready=new Promise((resolve,reject)=>{
+     preview.onload=()=>resolve();
+     preview.onerror=()=>reject(Error('The portfolio page failed to load'));
+     setTimeout(()=>reject(Error('The portfolio preview timed out')),15000);
+   });
+   document.body.appendChild(preview);
+   preview.src='../?grapes-source='+Date.now()+'#/'+encodeURIComponent(pageId);
+   await ready;
+   // The actual portfolio builds its pages with JavaScript and then loads site.json.
+   // Waiting for the rendered sections prevents GrapesJS from receiving an empty #site.
+   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+   let doc=preview.contentDocument;
+   for(let i=0;i<30;i++){
+     if(doc?.querySelector('#site .section') && doc.querySelector('#nav a'))break;
+     await wait(150);
+   }
+   await wait(650);
+   doc=preview.contentDocument;
+   if(!doc?.querySelector('#site'))throw Error('The actual website did not render #site');
+   source=pickPage(doc);
+   let extraCss='';
+   try{
+     const p=await fetch('../builder-pages/'+encodeURIComponent(pageId)+'.json?v='+Date.now(),{cache:'no-store'});
+     if(p.ok){const saved=await p.json();if(saved.page===pageId)extraCss=saved.css||''}
+   }catch(e){console.warn('No saved visual builder CSS',e)}
+   const sidebar=doc.querySelector('.site-sidebar');
+   const main=doc.querySelector('.site-main');
+   if(!sidebar||!main)throw Error('The website navigation or content container is missing');
+   const mainCopy=main.cloneNode(true);
+   const sidebarCopy=sidebar.cloneNode(true);
+   // Editing the actual DOM requires preserving the public site's structural classes.
+   // Remove controls belonging to the legacy built-in editor, not portfolio content.
+   mainCopy.querySelectorAll('.edit-handle,.editor-launch,.cms').forEach(n=>n.remove());
+   sidebarCopy.querySelectorAll('.edit-handle,.editor-launch,.cms').forEach(n=>n.remove());
+   mainCopy.querySelectorAll('[onclick]').forEach(n=>n.removeAttribute('onclick'));
+   const wrapper=document.createElement('div');
+   wrapper.id='matt-grapes-root';
+   wrapper.append(sidebarCopy,mainCopy);
+   current=pageId;
+   editor.setComponents(wrapper.outerHTML);
+   editor.setStyle(extraCss);
+   const frame=editor.Canvas.getFrameEl();
+   const frameDoc=frame?.contentDocument;
+   if(frameDoc){
+     for(const el of [...frameDoc.querySelectorAll('[data-matt-site-style]')])el.remove();
+     for(const href of source.links){
+       const link=frameDoc.createElement('link');link.rel='stylesheet';link.href=href;
+       link.dataset.mattSiteStyle='1';frameDoc.head.appendChild(link);
+     }
+     const style=frameDoc.createElement('style');style.dataset.mattSiteStyle='1';
+     style.textContent=source.css+'\n#editorToggle,.editor-launch,.edit-handle,.cms{display:none!important} body{background:#fff}';
+     frameDoc.head.appendChild(style);
+   }
+   editor.clearDirtyCount();
+   status.textContent='Editing actual website · '+pageId+' · click an element to customize';
+ }catch(e){status.textContent='Website load failed';notify(e.message,true);console.error(e)}
+ finally{preview?.remove();loading=false}
 }
 async function publish(){
  const btn=$('publish');btn.disabled=true;btn.textContent='Publishing…';
  try{
  if(!API)throw Error('Publishing API is not configured');
  if(!editor||!source)throw Error('Editor not ready');
- const payload={page:current,siteHtml:editor.getHtml(),navHtml:source.nav,brandHtml:source.brand,css:editor.getCss()};
+ const edited=new DOMParser().parseFromString(editor.getHtml(),'text/html');const siteElement=edited.querySelector('#site');const navElement=edited.querySelector('#nav');const brandElement=edited.querySelector('#brand');if(!siteElement)throw Error('The website #site container is missing. Reload before publishing.');const payload={page:current,siteHtml:siteElement.innerHTML,navHtml:navElement?.innerHTML||source.nav,brandHtml:brandElement?.innerHTML||source.brand,css:editor.getCss()};
  if(!payload.siteHtml.trim())throw Error('Page content is empty');
  if(payload.siteHtml.length>500000||payload.css.length>80000)throw Error('Page exceeds publisher size limits');
  await auth();
@@ -97,7 +136,7 @@ async function publish(){
  status.textContent='Published '+current;notify('Published to GitHub. GitHub Pages may take a moment to update.');
  }catch(e){notify(e.message,true);status.textContent='Publish failed'}finally{btn.disabled=false;btn.textContent='Publish to GitHub'}
 }
-if(!window.grapesjs){notify('GrapesJS could not load. Check your connection.',true);return}
+if(!window.grapesjs){notify('GrapesJS could not load. Check your connection.',true);status.textContent='GrapesJS library failed to load';return}
 editor=grapesjs.init({
  container:'#editor',height:'100%',width:'auto',fromElement:false,storageManager:false,
  selectorManager:{componentFirst:true},noticeOnUnload:true,

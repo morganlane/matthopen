@@ -1,72 +1,416 @@
 {
-  "brand": "Matt Hopen",
+  "brand": "MATT HOPEN",
   "global": {
-    "font": "Helvetica Neue",
+    "fontFamily": "Helvetica Neue",
     "fontUrl": "https://fonts.cdnfonts.com/css/helvetica-neue-55",
+    "fontData": "",
+    "fontSize": 13,
+    "lineHeight": 1.5,
+    "navSize": 12,
+    "sidebarWidth": 245,
     "background": "#ffffff",
-    "color": "#161616",
-    "sidebar": 255,
-    "contentWidth": 1080
+    "color": "#111111",
+    "logoUrl": "",
+    "logoWidth": 170,
+    "contentWidth": 1100,
+    "fullWidth": false
   },
+  "githubEndpoint": "",
   "pages": [
     {
       "id": "home",
-      "name": "Home",
+      "name": "HOME",
       "sections": [
         {
-          "id": "intro",
-          "type": "text",
-          "title": "Matt Hopen",
-          "body": "Selected artwork and photography.",
+          "id": "home-hero",
+          "type": "hero",
+          "title": "",
+          "body": "",
+          "image": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171098043-MXJHYWUQHACXME5SGLP3/DSC00083.JPG",
+          "images": [],
+          "links": [],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
           "style": {
-            "padding": 20,
-            "fontSize": 15
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
           }
         }
       ]
     },
     {
       "id": "gallery",
-      "name": "Gallery",
+      "name": "GALLERY",
       "sections": [
         {
-          "id": "works",
+          "id": "gallery-works",
           "type": "gallery",
-          "title": "Selected Works",
-          "images": [],
+          "title": "SELECTED WORKS",
+          "body": "",
+          "image": "",
+          "images": [
+            {
+              "id": "work0",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Painting",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171098043-MXJHYWUQHACXME5SGLP3/DSC00083.JPG"
+            },
+            {
+              "id": "work1",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171137337-B769D1N3B6ESPTU0HDX9/DSC00087.jpg"
+            },
+            {
+              "id": "work2",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171173157-7G0MD0HF96892YT84Y72/DSC00090.JPG"
+            },
+            {
+              "id": "work3",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171214181-V1EXQ8OWJWLN5KKURVSE/DSC00095.JPG"
+            },
+            {
+              "id": "work4",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171180402-8XXVVBU6AZQ4VHPSRE7D/DSC00091.JPG"
+            },
+            {
+              "id": "work5",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Painting",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171133030-TCXRTS1W5FRLY1E7KZAD/DSC00085.JPG"
+            },
+            {
+              "id": "work6",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1603304762286-5BC058B4XWD579DF0BGU/IMG_0870.jpeg"
+            },
+            {
+              "id": "work7",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1603304764318-S50ML451NYKNM5MFLJRK/IMG_0871.jpeg"
+            }
+          ],
+          "links": [],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
           "style": {
-            "columns": 3,
-            "gap": 18
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "paintings",
+      "name": "PAINTINGS",
+      "sections": [
+        {
+          "id": "paintings-works",
+          "type": "gallery",
+          "title": "PAINTINGS",
+          "body": "",
+          "image": "",
+          "images": [
+            {
+              "id": "work0",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Painting",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171098043-MXJHYWUQHACXME5SGLP3/DSC00083.JPG"
+            },
+            {
+              "id": "work5",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Painting",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171133030-TCXRTS1W5FRLY1E7KZAD/DSC00085.JPG"
+            }
+          ],
+          "links": [],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "drawings",
+      "name": "DRAWINGS",
+      "sections": [
+        {
+          "id": "drawings-works",
+          "type": "gallery",
+          "title": "DRAWINGS & WORKS ON PAPER",
+          "body": "",
+          "image": "",
+          "images": [
+            {
+              "id": "work1",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171137337-B769D1N3B6ESPTU0HDX9/DSC00087.jpg"
+            },
+            {
+              "id": "work2",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171173157-7G0MD0HF96892YT84Y72/DSC00090.JPG"
+            },
+            {
+              "id": "work3",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171214181-V1EXQ8OWJWLN5KKURVSE/DSC00095.JPG"
+            },
+            {
+              "id": "work4",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1574171180402-8XXVVBU6AZQ4VHPSRE7D/DSC00091.JPG"
+            },
+            {
+              "id": "work6",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1603304762286-5BC058B4XWD579DF0BGU/IMG_0870.jpeg"
+            },
+            {
+              "id": "work7",
+              "title": "Untitled",
+              "caption": "Matt Hopen · Drawing",
+              "src": "https://images.squarespace-cdn.com/content/v1/53dd9e85e4b0c5bacb8a0e93/1603304764318-S50ML451NYKNM5MFLJRK/IMG_0871.jpeg"
+            }
+          ],
+          "links": [],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
           }
         }
       ]
     },
     {
       "id": "about",
-      "name": "About",
+      "name": "BIO",
       "sections": [
         {
-          "id": "bio",
+          "id": "about-bio",
           "type": "text",
-          "title": "About",
-          "body": "Artist information can be updated from the editor.",
+          "title": "ABOUT MATT HOPEN",
+          "body": "Matt Hopen is an artist whose practice includes painting, photography, and works on paper.",
+          "image": "",
+          "images": [],
+          "links": [],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
           "style": {
-            "padding": 20
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "cv",
+      "name": "CV",
+      "sections": [
+        {
+          "id": "cv-text",
+          "type": "text",
+          "title": "CV",
+          "body": "Artist CV — add verified education, exhibitions, and experience here.",
+          "image": "",
+          "images": [],
+          "links": [],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
           }
         }
       ]
     },
     {
       "id": "contact",
-      "name": "Contact",
+      "name": "CONTACT",
       "sections": [
         {
-          "id": "contact",
+          "id": "contact-text",
           "type": "text",
-          "title": "Contact",
-          "body": "Please use the artist's official contact channels.",
+          "title": "CONTACT",
+          "body": "For artwork and exhibition inquiries.",
+          "image": "",
+          "images": [],
+          "links": [],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
           "style": {
-            "padding": 20
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
+          }
+        },
+        {
+          "id": "contact-links",
+          "type": "links",
+          "title": "CONNECT",
+          "body": "",
+          "image": "",
+          "images": [],
+          "links": [
+            {
+              "text": "CONTACT THE ARTIST",
+              "url": "https://www.matthopen.com/contact"
+            },
+            {
+              "text": "INSTAGRAM",
+              "url": "https://instagram.com/matthopen"
+            }
+          ],
+          "html": "",
+          "video": "",
+          "galleryStyle": "grid",
+          "style": {
+            "fontSize": 13,
+            "lineHeight": 1.5,
+            "weight": 400,
+            "align": "left",
+            "color": "",
+            "background": "",
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "marginTop": 0,
+            "marginBottom": 36,
+            "maxWidth": 1100,
+            "width": 100,
+            "gap": 20,
+            "imageFit": "contain",
+            "minHeight": 0
           }
         }
       ]

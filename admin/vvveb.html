@@ -13,9 +13,49 @@
   <title>Matt Hopen — Vvveb Visual Builder</title>
 
   <link href="css/editor.css" rel="stylesheet">
-<style>body{font-family:Arial,Helvetica,sans-serif}#top-panel{background:#141719!important}.save-btn{background:#c6f31c!important;border-color:#c6f31c!important;color:#101010!important}.mh-launch{position:fixed;right:190px;top:9px;z-index:9999;background:#c6f31c;color:#111;border:0;border-radius:4px;padding:8px 13px;font:600 12px Arial;cursor:pointer}.mh-banner{position:fixed;top:49px;left:50%;transform:translateX(-50%);z-index:9999;background:#15191d;color:white;border:1px solid #454a4f;padding:8px 16px;font:12px Arial;display:none}</style></head>
+<style>body{font-family:Arial,Helvetica,sans-serif}#top-panel{background:#141719!important}.save-btn{background:#c6f31c!important;border-color:#c6f31c!important;color:#101010!important}.mh-launch{position:fixed;right:190px;top:9px;z-index:9999;background:#c6f31c;color:#111;border:0;border-radius:4px;padding:8px 13px;font:600 12px Arial;cursor:pointer}.mh-banner{position:fixed;top:49px;left:50%;transform:translateX(-50%);z-index:9999;background:#15191d;color:white;border:1px solid #454a4f;padding:8px 16px;font:12px Arial;display:none}</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="matt-vvveb-theme">
+/* Matt Hopen Studio / Vvveb dark interface — visual reference adaptation */
+:root,[data-bs-theme=light],[data-bs-theme=auto]{--bs-body-bg:#12151a;--bs-body-color:#c9ced7;--bs-secondary-bg:#1b2027;--bs-tertiary-bg:#222832;--bs-border-color:#323a44;--bs-emphasis-color:#f2f3f5;--bs-secondary-color:#89929e;--bs-link-color:#a4f1d5;--bs-primary:#a4f1d5;--bs-primary-rgb:164,241,213;--bs-card-bg:#1b2027}
+html,body{background:#12151a!important;color:#cbd1d9!important;font-family:Inter,'Helvetica Neue',Arial,sans-serif!important}
+#container,.main,#vvveb-builder{background:#111419!important}
+#top-panel{height:48px!important;min-height:48px!important;background:#15191e!important;border-bottom:1px solid #343a43!important;box-shadow:none!important;color:#c9ced7!important}
+#top-panel .btn{border-color:transparent!important;color:#aeb7c3!important;background:transparent!important}
+#top-panel .btn:hover{background:#252c35!important;color:#f8fafc!important}
+#left-panel{background:#171b21!important;color:#cbd1d9!important;border-right:1px solid #323943!important;box-shadow:none!important}
+#right-panel{background:#171b21!important;color:#cbd1d9!important;border-left:1px solid #323943!important;box-shadow:none!important}
+#left-panel .header,#right-panel .header,#left-panel .drag-elements,#right-panel .component-properties{background:#171b21!important;color:#cbd1d9!important}
+#left-panel .nav-tabs,#right-panel .nav-tabs,#left-panel .tab-content,#right-panel .tab-content{background:#171b21!important;border-color:#343b45!important}
+#left-panel .nav-link,#right-panel .nav-link{color:#99a4b2!important;border-color:transparent!important;background:transparent!important;font-size:12px!important}
+#left-panel .nav-link.active,#right-panel .nav-link.active{background:#2a323d!important;color:#a4f1d5!important;border-color:#3b4653!important}
+#left-panel .drag-elements .components-list,#left-panel .drag-elements .sections-list,#left-panel .drag-elements .blocks-list{background:#171b21!important}
+#left-panel .drag-elements li,#left-panel .drag-elements .component,#left-panel .drag-elements .section,#left-panel .drag-elements .block{color:#cbd1d9!important;border-color:#303842!important}
+#left-panel .drag-elements li:hover,#left-panel .drag-elements .component:hover{background:#242b35!important}
+#right-panel .component-properties label,#right-panel .component-properties .form-label{font-size:11px!important;color:#b0bac6!important}
+#right-panel .component-properties input,#right-panel .component-properties select,#right-panel .component-properties textarea,#right-panel .component-properties .form-control,#right-panel .component-properties .form-select{background:#20262e!important;color:#e2e5eb!important;border:1px solid #39424d!important;border-radius:4px!important;min-height:30px!important;font-size:12px!important}
+#right-panel .component-properties input:focus,#right-panel .component-properties select:focus{border-color:#a4f1d5!important;box-shadow:0 0 0 1px #a4f1d5!important}
+#right-panel .component-properties .card,#right-panel .component-properties .card-body,#right-panel .component-properties .card-header,#right-panel .component-properties .tab-pane{background:#171b21!important;color:#cbd1d9!important;border-color:#343b45!important}
+#canvas,#iframe-wrapper{background:#0d1015!important}
+#iframe-wrapper{box-shadow:0 0 0 1px #343a42!important}
+#bottom-panel{background:#171b21!important;border-top:1px solid #343b45!important;color:#9ba7b5!important}
+#bottom-panel .breadcrumb,#bottom-panel .breadcrumb-item,#bottom-panel a{color:#9ba7b5!important}
+.sidebar{background:#15191e!important;border-right:1px solid #343b45!important}
+.sidebar .nav-link,.sidebar a{color:#aeb7c3!important}
+.sidebar .nav-link:hover,.sidebar a:hover{background:#272e38!important;color:#a4f1d5!important}
+.btn-primary,.save-btn{background:#a4f1d5!important;border-color:#a4f1d5!important;color:#11171b!important}
+.btn-primary:hover,.save-btn:hover{background:#d1ffed!important;border-color:#d1ffed!important}
+.mh-launch{background:#a4f1d5!important;color:#10171b!important;right:176px!important;top:7px!important;border-radius:4px!important}
+.mh-banner{background:#20262e!important;color:#f3f6f8!important;border-color:#3d4956!important}
+.modal-content,.dropdown-menu,.popover{background:#20262e!important;color:#e0e4e9!important;border:1px solid #3c4551!important}
+.dropdown-item{color:#cbd1d9!important}.dropdown-item:hover{background:#303947!important;color:white!important}
+.mh-reference-label{position:fixed;left:49px;top:10px;z-index:999;display:flex;align-items:center;gap:8px;font:600 12px Inter,Arial,sans-serif;color:#e5e9ee;pointer-events:none}
+.mh-reference-label .mark{color:#a4f1d5;font-size:17px;font-weight:900;letter-spacing:-4px;margin-right:7px}
+.mh-reference-label small{font-size:10px;font-weight:400;color:#8793a1}
+.mh-helper{position:fixed;left:52px;bottom:14px;z-index:1000;font:11px Inter,Arial,sans-serif;color:#8c97a5;background:#1d232b;border:1px solid #36404c;border-radius:6px;padding:8px 11px}
+.mh-helper strong{color:#a4f1d5}
+@media(max-width:900px){.mh-reference-label small,.mh-helper{display:none}.mh-launch{right:100px!important}}
+</style></head>
 
-<body style="overflow:hidden">
+<body style="overflow:hidden"><div class="mh-reference-label"><span class="mark">Ⅲ</span><span>MATT HOPEN</span><small> / VISUAL BUILDER</small></div><div class="mh-helper"><strong>Tip:</strong> Select any element to edit its Content, Style & Advanced properties. Drag components onto the website.</div>
 
   <div id="container" class="small-nav">
 

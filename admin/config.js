@@ -1,2 +1,2 @@
-// After deploying the Cloudflare Worker, set its HTTPS URL below.
-window.MATT_HOPEN_API = '';
+// Matt Hopen publishing API (Cloudflare Worker)
+window.MATT_HOPEN_API = 'https://matthopen.yourneighbors99.workers.dev';

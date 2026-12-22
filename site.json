@@ -13,7 +13,8 @@
     "logoUrl": "",
     "logoWidth": 170,
     "contentWidth": 1100,
-    "fullWidth": false
+    "fullWidth": false,
+    "customCSS": ""
   },
   "githubEndpoint": "",
   "pages": [

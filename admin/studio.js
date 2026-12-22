@@ -1,10 +1,23 @@
-(()=>{'use strict';const API=(window.MATT_HOPEN_API||'').replace(/\/$/,'');const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),copy=x=>structuredClone(x),uid=()=>crypto.randomUUID(),slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'page';let token=sessionStorage.getItem('mh_admin_session')||'',site=null,pageId='home',sectionId=null,mode='page',undo=[],redo=[],dirty=false,modalCallback=null;const defaults={brand:'MATT HOPEN',global:{fontFamily:'Helvetica Neue',fontUrl:'https://fonts.cdnfonts.com/css/helvetica-neue-55',fontData:'',fontSize:13,lineHeight:1.5,navSize:12,sidebarWidth:245,background:'#ffffff',color:'#111111',logoUrl:'',logoWidth:170,contentWidth:1100,fullWidth:false,customCSS:''},pages:[]};const templates=[['text','Text & introduction','Simple editorial text'],['gallery','Image gallery','Grid of artwork'],['hero','Full-width hero','Large image and title'],['image','Single image','Artwork feature'],['columns','Two columns','Image and description'],['video','Video feature','Motion or film'],['html','Custom HTML','Advanced markup'],['links','Link collection','Editorial links and buttons'],['grid','Grid container','Nested 12-column layout'],['divider','Divider','Horizontal rule']];async function api(path,opts={}){return fetch(API+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers}})}function status(s){$('#status').textContent=s}function page(){return site.pages.find(p=>p.id===pageId)||site.pages[0]}function section(){return findSection(sectionId)}function change(fn,redraw=true){const before=captureHistory();try{fn()}catch(e){restoreSnapshot(before);status('Change failed: '+e.message);return}if(hashSite(before.site)!==hashSite(site)){checkpoint(before);markDraft()}if(redraw)render()}function field(label,value,key,type='text',extra=''){return '<div class="field"><label>'+esc(label)+'</label>'+(type==='textarea'?'<textarea data-field="'+esc(key)+'">'+esc(value)+'</textarea>':type==='select'?'<select data-field="'+esc(key)+'">'+extra+'</select>':'<input data-field="'+esc(key)+'" type="'+type+'" value="'+esc(value)+'" '+extra+'>')+'</div>'}function bindFields(root,handler){root.querySelectorAll('[data-field]').forEach(el=>{let started=false;el.addEventListener('focus',()=>{started=false});el.addEventListener('input',()=>{const before=!started?captureHistory():null;handler(el.dataset.field,el.type==='number'?Number(el.value):el.type==='checkbox'?el.checked:el.value);if(before&&hashSite(before.site)!==hashSite(site)){checkpoint(before);started=true}markDraft();renderPreview()});el.addEventListener('change',()=>{renderSidebar();renderInspector()})})}function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Could not read file'));reader.readAsDataURL(file)})}function demoArt(i=0){let colors=[['#e6e1d9','#c2aea0','#827f77'],['#d7dadd','#a4a6a5','#555d62'],['#e4dfd5','#b8aea2','#8d7562'],['#d8d5cf','#a7a6a0','#595a54']][i%4];let svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440"><rect width="600" height="440" fill="'+colors[0]+'"/><rect x="78" y="40" width="290" height="345" fill="'+colors[1]+'" opacity=".67"/><path d="M70 320 Q180 70 340 230 T580 100 L580 440 L70 440Z" fill="'+colors[2]+'" opacity=".52"/><ellipse cx="330" cy="180" rx="78" ry="99" fill="'+colors[0]+'" opacity=".8"/><path d="M80 335 L515 105 M143 410 L490 40" stroke="'+colors[2]+'" stroke-opacity=".35" stroke-width="4"/></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+(()=>{'use strict';const API=(window.MATT_HOPEN_API||'').replace(/\/$/,'');const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),copy=x=>structuredClone(x),uid=()=>crypto.randomUUID(),slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'page';let token=sessionStorage.getItem('mh_admin_session')||'',site=null,pageId='home',sectionId=null,mode='page',undo=[],redo=[],dirty=false,modalCallback=null;const defaults={brand:'MATT HOPEN',global:{fontFamily:'Helvetica Neue',fontUrl:'https://fonts.cdnfonts.com/css/helvetica-neue-55',fontData:'',fontSize:13,lineHeight:1.5,navSize:12,sidebarWidth:245,background:'#ffffff',color:'#111111',logoUrl:'',logoWidth:170,contentWidth:1100,fullWidth:false,customCSS:''},pages:[]};const templates=[['text','Text & introduction','Simple editorial text'],['gallery','Image gallery','Grid of artwork'],['hero','Full-width hero','Large image and title'],['image','Single image','Artwork feature'],['columns','Two columns','Image and description'],['video','Video feature','Motion or film'],['html','Custom HTML','Advanced markup'],['links','Link collection','Editorial links and buttons'],['grid','Grid container','Nested 12-column layout'],['group','Group','Flow, stack or row container'],['divider','Divider','Horizontal rule']];async function api(path,opts={}){return fetch(API+path,{...opts,headers:{Authorization:'Bearer '+token,...opts.headers}})}function status(s){$('#status').textContent=s}function page(){return site.pages.find(p=>p.id===pageId)||site.pages[0]}function section(){return findSection(sectionId)}function change(fn,redraw=true){const before=captureHistory();try{fn()}catch(e){restoreSnapshot(before);status('Change failed: '+e.message);return}if(hashSite(before.site)!==hashSite(site)){checkpoint(before);markDraft()}if(redraw)render()}function field(label,value,key,type='text',extra=''){return '<div class="field"><label>'+esc(label)+'</label>'+(type==='textarea'?'<textarea data-field="'+esc(key)+'">'+esc(value)+'</textarea>':type==='select'?'<select data-field="'+esc(key)+'">'+extra+'</select>':'<input data-field="'+esc(key)+'" type="'+type+'" value="'+esc(value)+'" '+extra+'>')+'</div>'}function bindFields(root,handler){root.querySelectorAll('[data-field]').forEach(el=>{let started=false;el.addEventListener('focus',()=>{started=false});el.addEventListener('input',()=>{const before=!started?captureHistory():null;handler(el.dataset.field,el.type==='number'?Number(el.value):el.type==='checkbox'?el.checked:el.value);if(before&&hashSite(before.site)!==hashSite(site)){checkpoint(before);started=true}markDraft();renderPreview()});el.addEventListener('change',()=>{renderSidebar();renderInspector()})})}function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Could not read file'));reader.readAsDataURL(file)})}function demoArt(i=0){let colors=[['#e6e1d9','#c2aea0','#827f77'],['#d7dadd','#a4a6a5','#555d62'],['#e4dfd5','#b8aea2','#8d7562'],['#d8d5cf','#a7a6a0','#595a54']][i%4];let svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440"><rect width="600" height="440" fill="'+colors[0]+'"/><rect x="78" y="40" width="290" height="345" fill="'+colors[1]+'" opacity=".67"/><path d="M70 320 Q180 70 340 230 T580 100 L580 440 L70 440Z" fill="'+colors[2]+'" opacity=".52"/><ellipse cx="330" cy="180" rx="78" ry="99" fill="'+colors[0]+'" opacity=".8"/><path d="M80 335 L515 105 M143 410 L490 40" stroke="'+colors[2]+'" stroke-opacity=".35" stroke-width="4"/></svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function sectionDemo(type){let picture=(i)=>'<img src="'+demoArt(i)+'" alt="Placeholder artwork" style="display:block;width:100%;height:100%;object-fit:cover">';let head='<div style="font-size:8px;font-weight:700;letter-spacing:.04em;margin:0 0 5px;color:#282828">Selected works</div>',lorem='<div style="font-size:6px;line-height:1.65;color:#737373">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur in tempor metus.</div>';if(type==='gallery')return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">'+[0,1,2].map(picture).map(x=>'<div style="height:59px">'+x+'</div>').join('')+'</div>';if(type==='hero')return '<div style="height:65px;overflow:hidden">'+picture(0)+'</div><div style="margin-top:5px">'+head+'</div>';if(type==='image')return '<div style="height:65px;overflow:hidden">'+picture(2)+'</div>';if(type==='columns')return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="height:68px">'+picture(1)+'</div><div>'+head+lorem+'</div></div>';if(type==='video')return '<div style="height:68px;position:relative">'+picture(3)+'<span style="position:absolute;left:43%;top:32%;background:#fff;color:#333;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;font-size:10px">▶</span></div>';if(type==='html')return '<div style="border:1px solid #ddd;padding:9px"><div style="font:700 9px Georgia,serif;margin-bottom:6px">Custom editorial layout</div>'+lorem+'</div>';return '<div style="padding:10px 2px">'+head+'<div style="font:700 15px Georgia,serif;margin-bottom:6px;letter-spacing:-.03em">Art & observation</div>'+lorem+'</div>'}
 function defaultSection(type){let img=demoArt(0);return {id:uid(),type,title:({gallery:'SELECTED WORKS',hero:'NEW COLLECTION',text:'INTRODUCTION',image:'FEATURED WORK',columns:'STORY',video:'FILM',html:'CUSTOM SECTION',links:'LINKS'})[type]||'NEW SECTION',body:({text:'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur in tempor metus.',hero:'An exploration of form, light, and place.',columns:'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse potenti.'})[type]||'',image:['hero','image','columns'].includes(type)?img:'',video:'',html:'<h2>Custom section</h2><p>Edit your HTML here.</p>',images:type==='gallery'?[0,1,2].map(i=>({id:uid(),src:demoArt(i),title:'Untitled',caption:''})):[],links:type==='links'?[{text:'LEARN MORE',url:'#/about'}]:[],galleryStyle:'grid',layout:type==='gallery'?'4-4-4':'12',visibleDesktop:true,visibleMobile:true,autoplay:false,style:{fontSize:13,lineHeight:1.5,weight:400,align:'left',color:'',background:'',paddingTop:0,paddingRight:0,paddingBottom:0,paddingLeft:0,marginTop:0,marginBottom:36,maxWidth:1100,width:100,gap:20,imageFit:'contain',minHeight:0}}}
+const outlineCollapsed=new Set();
+function outlineVisible(list,depth=0){return list.flatMap(s=>[{s,depth},...(!outlineCollapsed.has(s.id)?outlineVisible(s.children||[],depth+1):[])])}
 function renderSidebar(){
  const p=page();
+ for(let parent=parentSection(sectionId,p);parent;parent=parentSection(parent.id,p))outlineCollapsed.delete(parent.id);
  $('#pages').innerHTML=site.pages.map((x,i)=>'<div class="navitem '+(x.id===p.id?'active':'')+'" data-page="'+esc(x.id)+'" draggable="true"><span class="pagehandle" title="Drag to reorder pages">⠿</span><span class="symbol">▤</span><span class="grow">'+esc(x.name)+'</span><span class="muted">'+(i+1)+'</span></div>').join('');
- $('#sections').innerHTML=flattenSections(p.sections).map(({s:x,depth},i)=>'<div class="mh-section-row" style="margin-left:'+Math.min(depth,5)*12+'px"><button class="sectionitem '+(x.id===sectionId&&(mode==='section'||mode==='element')?'active':'')+'" data-section="'+esc(x.id)+'"><span class="symbol">'+({gallery:'▦',hero:'▧',text:'≡',image:'▧',columns:'▥',video:'▷',html:'⌘',links:'↗',grid:'▦',divider:'―'}[x.type]||'◻')+'</span><span class="grow">'+esc(x.title||x.type)+'</span><span class="muted">'+(i+1)+'</span></button><button type="button" class="mh-section-delete" data-delete-section="'+esc(x.id)+'" title="Delete '+esc(x.title||x.type)+'" aria-label="Delete section '+(i+1)+'">🗑</button></div>').join('')||'<p class="muted" style="padding:0 12px;font-size:11px">No sections yet</p>';
+
+ $('#sections').innerHTML=outlineVisible(p.sections).map(({s:x,depth},i)=>'<div class="mh-section-row" data-outline-row="'+esc(x.id)+'" style="margin-left:'+Math.min(depth,5)*11+'px">'+(x.children?.length?'<button type="button" class="mh-tree-toggle" data-tree-toggle="'+esc(x.id)+'" aria-label="Toggle nested components" aria-expanded="'+(!outlineCollapsed.has(x.id))+'">'+(outlineCollapsed.has(x.id)?'›':'⌄')+'</button>':'<span class="mh-tree-spacer"></span>')+'<button class="sectionitem '+(x.id===sectionId&&(mode==='section'||mode==='element')?'active':'')+'" data-section="'+esc(x.id)+'"><span class="symbol">'+({gallery:'▦',hero:'▧',text:'≡',image:'▧',columns:'▥',video:'▷',html:'⌘',links:'↗',grid:'▦',group:'⊞',divider:'―'}[x.type]||'◻')+'</span><span class="grow" title="'+esc(x.label||x.title||x.type)+'">'+esc(x.label||x.title||x.type)+'</span><span class="muted mh-tree-count">'+(x.children?.length||'')+'</span></button><button type="button" class="mh-section-delete" data-delete-section="'+esc(x.id)+'" title="Delete '+esc(x.label||x.title||x.type)+'" aria-label="Delete '+esc(x.label||x.title||x.type)+'">🗑</button></div>').join('')||'<p class="muted" style="padding:0 12px;font-size:11px">No sections yet</p>';
+ $('#sections').querySelectorAll('[data-tree-toggle]').forEach(el=>el.onclick=()=>{const id=el.dataset.treeToggle;if(outlineCollapsed.has(id))outlineCollapsed.delete(id);else outlineCollapsed.add(id);renderSidebar()});
+ $('#sections').querySelectorAll('[data-outline-row]').forEach(row=>{
+  const zone=e=>{const r=row.getBoundingClientRect(),p=(e.clientY-r.top)/Math.max(1,r.height);return p<.27?'before':p>.73?'after':'inside-after'};
+  const clear=()=>{delete row.dataset.dropZone};
+  row.ondragover=e=>{if(!e.dataTransfer.types.includes('application/x-matt-grid')&&!e.dataTransfer.types.includes('application/x-matt-component'))return;e.preventDefault();e.stopPropagation();row.dataset.dropZone=zone(e)};
+  row.ondragleave=e=>{if(!row.contains(e.relatedTarget))clear()};
+  row.ondrop=e=>{const raw=e.dataTransfer.getData('application/x-matt-grid'),preset=e.dataTransfer.getData('application/x-matt-component');if(!raw&&!preset)return;e.preventDefault();e.stopPropagation();const where=zone(e);clear();let ref=null;try{if(raw)ref=JSON.parse(raw)}catch{return}const plan=dropPlan(row.dataset.outlineRow,where,ref);if(!plan)return status('Choose a different destination');change(()=>moveToDrop(ref,preset,plan,1))}
+ });
+
  $('#pages').querySelectorAll('[data-page]').forEach(el=>{
    el.onclick=e=>{if(e.target.closest('.pagehandle'))return;pageId=el.dataset.page;sectionId=null;mode='page';render()};
    el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.page);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
@@ -13,7 +26,7 @@ function renderSidebar(){
    el.addEventListener('dragleave',()=>el.classList.remove('drop-target'));
    el.addEventListener('drop',e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain'),to=el.dataset.page;el.classList.remove('drop-target');if(!from||from===to)return;change(()=>{const i=site.pages.findIndex(x=>x.id===from),j=site.pages.findIndex(x=>x.id===to);if(i<0||j<0)return;site.pages.splice(j,0,site.pages.splice(i,1)[0])})});
  });
- $('#sections').querySelectorAll('[data-section]').forEach(el=>{el.onclick=()=>{sectionId=el.dataset.section;mode='section';render()};el.draggable=true;el.title='Click to edit; drag into a grid';el.addEventListener('dragstart',e=>{e.dataTransfer.setData('application/x-matt-grid',JSON.stringify({page:page().id,section:el.dataset.section,kind:'section'}));e.dataTransfer.effectAllowed='move'})});
+ $('#sections').querySelectorAll('[data-section]').forEach(el=>{el.onclick=()=>{sectionId=el.dataset.section;mode='section';render()};el.draggable=true;el.title='Click to edit; drag before, after or inside';el.addEventListener('dragstart',e=>{e.dataTransfer.setData('application/x-matt-grid',JSON.stringify({page:page().id,section:el.dataset.section,kind:'section'}));e.dataTransfer.effectAllowed='move'})});
  $('#sections').querySelectorAll('[data-delete-section]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();const id=el.dataset.deleteSection;const item=findSection(id);confirmDialog('Delete section?','Remove '+(item?.title||item?.type||'this section')+' from this page?',()=>change(()=>{removeSection(id)}))});
  $('#design').classList.toggle('active',mode==='design');$('#settings').classList.toggle('active',mode==='page');
  $('#canvasname').textContent=p.name;$('#breadcrumb').textContent=p.name+' / '+((mode==='section'||mode==='element')?(section()?.title||'Selected item'):mode==='design'?'Design':'Pages')
@@ -30,9 +43,9 @@ const unit=(label,key,value)=>field(label,value,key,'number');
 if(mode==='design'){
 html='<div class="eyebrow">Global settings</div><h2>Brand & design</h2><p>These settings control the actual website, across every page.</p><div class="subheading">Logo & identity</div>'+field('Website / logo text',site.brand,'brand')+field('Logo image URL',g.logoUrl||'','logoUrl')+(g.logoUrl?'<img class="media-preview" src="'+esc(g.logoUrl)+'" alt="Current logo">':'')+unit('Logo width · px',g.logoWidth??170,'logoWidth')+presetCards('header',g.headerVariant||'classic')+presetCards('footer',g.footerVariant||'minimal')+field('Footer text',g.footerText||'© Matt Hopen','footerText')+'<div class="subheading">Typography</div>'+field('Font family',g.fontFamily||'Helvetica Neue','fontFamily')+field('Font stylesheet URL',g.fontUrl||'','fontUrl')+'<div class="split">'+unit('Body font · px','fontSize',g.fontSize??13)+unit('Line height','lineHeight',g.lineHeight??1.5)+'</div>'+unit('Navigation font · px','navSize',g.navSize??12)+'<div class="subheading">Colors</div><div class="split">'+palette('Background', 'background',g.background||'#ffffff')+palette('Text color','color',g.color||'#111111')+'</div><div class="subheading">Website layout</div><div class="split">'+unit('Sidebar width · px','sidebarWidth',g.sidebarWidth??245)+unit('Content width · px','contentWidth',g.contentWidth??1100)+'</div>'+toggle('Full-width content','fullWidth',g.fullWidth)+'<div class="subheading">Advanced design</div>'+field('Custom CSS · live site-wide styling',g.customCSS||'','customCSS','textarea')+'<div class="media-note">Use CSS selectors such as .site-sidebar, .site-nav a, .section, .tiles and .site-main. This CSS also applies to your public website.</div>';
 }else if(mode==='section'&&s){
-const st=s.style||{};html='<div class="eyebrow">Edit section / '+esc(s.type)+'</div><h2>'+esc(s.title||'Untitled')+'</h2><p>Every change is reflected in the actual website preview.</p>'+select('Section type','type',s.type,templates.map(t=>[t[0],t[1]]))+field('Heading',s.title||'','title');
-if(['text','hero','image','columns','video'].includes(s.type))html+=field('Body copy',s.body||'','body','textarea');html+='<div class="subheading">Text colors</div><div class="split">'+palette('Title','style:titleColor',st.titleColor||g.color||'#111111')+palette('Description','style:bodyColor',st.bodyColor||g.color||'#111111')+'</div>';
-if(['hero','image','columns'].includes(s.type))html+='<div class="subheading">Artwork image</div>'+field('Image URL',s.image||'','image')+(s.image?'<img class="media-preview" src="'+esc(s.image)+'" alt="Section artwork">':'');
+const st=s.style||{};html='<div class="eyebrow">Edit section / '+esc(s.type)+'</div><h2>'+esc(s.label||s.title||'Untitled')+'</h2><p>Every change is reflected in the actual website preview.</p>'+select('Section type','type',s.type,templates.map(t=>[t[0],t[1]]))+field('Layer name',s.label||'','label')+field('Heading',s.title||'','title')+select('Semantic heading','headingTag',s.headingTag||'h1',['h1','h2','h3','h4','h5','h6'].map(v=>[v,v.toUpperCase()]));
+if(['text','hero','image','columns','video','group','grid'].includes(s.type))html+=field('Body copy',s.body||'','body','textarea');html+='<div class="subheading">Text colors</div><div class="split">'+palette('Title','style:titleColor',st.titleColor||g.color||'#111111')+palette('Description','style:bodyColor',st.bodyColor||g.color||'#111111')+'</div>';
+if(['hero','image','columns'].includes(s.type))html+='<div class="subheading">Artwork image</div>'+field('Image URL',s.image||'','image')+field('Alternative text',s.imageAlt||'','imageAlt')+(s.image?'<img class="media-preview" src="'+esc(s.image)+'" alt="Section artwork">':'');
 if(s.type==='video')html+='<div class="subheading">Video</div>'+field('Video file URL',s.video||'','video')+toggle('Autoplay · muted & loop','autoplay',s.autoplay);
 if(s.type==='html')html+='<div class="subheading">Custom code</div>'+field('HTML markup',s.html||'','html','textarea')+'<div class="media-note">Only add HTML from sources you trust. Custom code can change the public website.</div>';
 if(s.type==='gallery'){
@@ -47,7 +60,7 @@ if(mode==='design')html+='<div class="subheading">Upload logo</div><label class=
 else if(mode==='section'&&s&&['gallery','image','hero','columns','video'].includes(s.type))html+='<div class="subheading">Upload media</div><label class="media-upload"><span>↑ Upload '+(s.type==='video'?'video':'image'+(s.type==='gallery'?'s':''))+'</span><small>Choose files · '+(s.type==='video'?'MP4, WebM, MOV':'JPG, PNG, WebP, GIF, SVG')+' · 5 MB max</small><input type="file" id="assetUpload" accept="'+(s.type==='video'?'video/mp4,video/webm,video/quicktime':'image/*')+'" '+(s.type==='gallery'?'multiple':'')+' hidden></label><div class="media-note">Or paste a direct file URL above. Files upload to GitHub.</div><div id="uploadStatus" class="media-note" role="status"></div>';
 const el=$('#inspector');el.innerHTML=html;
 if(mode==='section'&&s){const ref={page:p.id,kind:'section',section:s.id},info={selector:'#site .section[data-id="'+CSS.escape(s.id)+'"]'};el.insertAdjacentHTML('beforeend',styleInspectorHTML(info,ref));bindStyleInspector(el,info,ref)}else if(mode==='page'){const ref={page:p.id,kind:'page'};el.insertAdjacentHTML('beforeend','<div data-mh-tab="content-style" class="mh-full-inspector">'+gridInspectorHTML(ref)+'</div>');bindGridInspector(el,ref)}
-bindFields(el,(key,val)=>{dirty=true;if(mode==='design'){if(key==='brand')site.brand=val;else g[key]=val}else if(mode==='section'&&s){if(key.startsWith('style:')){s.style??={};s.style[key.slice(6)]=val}else if(key.startsWith('image:'))s.images[+key.split(':')[1]].src=val;else if(key.startsWith('caption:'))s.images[+key.split(':')[1]].title=val;else if(key.startsWith('description:'))s.images[+key.split(':')[1]].caption=val;else if(key.startsWith('linktext:'))s.links[+key.split(':')[1]].text=val;else if(key.startsWith('linkurl:'))s.links[+key.split(':')[1]].url=val;else if(key.startsWith('linkappearance:'))s.links[+key.split(':')[1]].appearance=val;else if(key==='type'){const fresh=defaultSection(val);const oldStyle=s.style;s.type=val;s.image=fresh.image;s.images=fresh.images;s.video=fresh.video;s.html=fresh.html;s.links=fresh.links;s.body=fresh.body;s.title=fresh.title;s.style={...oldStyle,...fresh.style};setTimeout(()=>render(),0)}else s[key]=val}else if(key==='pageName')p.name=val;else if(key==='pageId'){let id=slug(val);if(!site.pages.some(x=>x!==p&&x.id===id)){p.id=id;pageId=id}}});
+bindFields(el,(key,val)=>{dirty=true;if(mode==='design'){if(key==='brand')site.brand=val;else g[key]=val}else if(mode==='section'&&s){if(key.startsWith('style:')){s.style??={};s.style[key.slice(6)]=val}else if(key.startsWith('image:'))s.images[+key.split(':')[1]].src=val;else if(key.startsWith('caption:'))s.images[+key.split(':')[1]].title=val;else if(key.startsWith('description:'))s.images[+key.split(':')[1]].caption=val;else if(key.startsWith('linktext:'))s.links[+key.split(':')[1]].text=val;else if(key.startsWith('linkurl:'))s.links[+key.split(':')[1]].url=val;else if(key.startsWith('linkappearance:'))s.links[+key.split(':')[1]].appearance=val;else if(key==='headingTag')updateHeadingTag(s,val);else if(key==='type'){const fresh=defaultSection(val);const oldStyle=s.style;s.type=val;s.image=fresh.image;s.images=fresh.images;s.video=fresh.video;s.html=fresh.html;s.links=fresh.links;s.body=fresh.body;s.title=fresh.title;s.style={...oldStyle,...fresh.style};setTimeout(()=>render(),0)}else s[key]=val}else if(key==='pageName')p.name=val;else if(key==='pageId'){let id=slug(val);if(!site.pages.some(x=>x!==p&&x.id===id)){p.id=id;pageId=id}}});
 el.querySelectorAll('[data-layout]').forEach(btn=>btn.onclick=()=>change(()=>{s.layout=btn.dataset.layout}));
 el.querySelectorAll('[data-preset]').forEach(btn=>btn.onclick=()=>{const [kind,value]=btn.dataset.preset.split(':');change(()=>{g[kind==='header'?'headerVariant':'footerVariant']=value})});
 const picker=el.querySelector('#assetUpload');if(picker)picker.onchange=async()=>{const files=[...picker.files],out=el.querySelector('#uploadStatus');for(const file of files){if(file.size>5*1024*1024){status(file.name+' exceeds the 5 MB limit');continue}if(out)out.textContent='Uploading '+file.name+'…';try{const data=await fileToBase64(file),r=await api('/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,mime:file.type,data})}),j=await r.json();if(!r.ok)throw Error(j.error||'Upload failed');change(()=>{if(mode==='design')g.logoUrl=j.url;else if(s.type==='gallery')s.images.push({id:uid(),src:j.url,title:file.name.replace(/\.[^.]+$/,''),caption:''});else if(s.type==='video')s.video=j.url;else s.image=j.url});status('Uploaded '+file.name+' · Publish to update website')}catch(err){status('Upload failed: '+err.message);if(out)out.textContent=err.message;return}}};
@@ -211,7 +224,7 @@ function gridRef(ref,create=false){
  if(ref.kind==='page')return {owner:p,key:'gridEnabled',value:p.gridEnabled,container:p};
  if(ref.kind==='section'&&s){
   const outer=parentSection(s.id,p)||p;
-  if(create){outer.gridEnabled=true;s.grid??={}}
+  if(create){setContainerMode(outer,'grid');s.grid??={}}
   return {slot:s.grid||{},container:s,outer};
  }
  if(ref.kind==='nav'){
@@ -220,7 +233,7 @@ function gridRef(ref,create=false){
  if(!s)return null;
  if(ref.kind==='link'){
   const item=s.links?.[ref.index];if(!item)return null;
-  if(create){s.gridEnabled=true;item.grid??={}}return {slot:item.grid||{},container:s}
+  if(create){setContainerMode(s,'grid');item.grid??={}}return {slot:item.grid||{},container:s}
  }
  if(ref.kind.startsWith('artwork-')){
   const item=s.images?.find(x=>x.id===ref.item);if(!item)return null;
@@ -229,7 +242,7 @@ function gridRef(ref,create=false){
   return {slot:item.partGrid?.[key]||{},container:s}
  }
  if(!['heading','body','image','video','poster','html','divider'].includes(ref.kind))return null;
- if(create){s.gridEnabled=true;s.gridItems??={};s.gridItems[ref.kind]??={}}
+ if(create){setContainerMode(s,'grid');s.gridItems??={};s.gridItems[ref.kind]??={}}
  const fallback=s.type==='columns'&&['body','image'].includes(ref.kind)?(({'8-4':[8,4],'4-8':[4,8]})[s.layout]||[6,6])[ref.kind==='body'?0:1]:12;return {slot:s.gridItems?.[ref.kind]||{span:fallback},container:s}
 }
 function setGridSlot(ref,key,value){
@@ -239,26 +252,44 @@ function setGridSlot(ref,key,value){
  if(key==='span'&&target.slot.start)target.slot.start=Math.min(target.slot.start,13-target.slot.span);
  if(key==='start'&&target.slot.start)target.slot.span=Math.min(target.slot.span||12,13-target.slot.start)
 }
+
 function gridInspectorHTML(ref){
- const target=gridRef(ref),s=target?.slot,c=target?.container,container=ref.kind==='section'||ref.kind==='page';
+ const target=gridRef(ref),s=target?.slot,c=target?.container,isContainer=ref.kind==='section'||ref.kind==='page';
  if(!target)return '';
+ const node=ref.kind==='section'?target.outer:c,gridActive=ref.kind==='nav'?site.pages.some(p=>p.grid):ref.kind.startsWith('artwork-')?!!c?.galleryGrid:containerMode(node)==='grid';
  const sel=(k,label,value,min=1)=>'<label>'+label+'<select data-mh-grid="'+k+'">'+Array.from({length:13-min},(_,i)=>i+min).map(n=>'<option value="'+n+'" '+(n===value?'selected':'')+'>'+(n===0?'Auto':n)+'</option>').join('')+'</select></label>';
- return '<details class="mh-style-group" open><summary>12-column grid</summary><div class="mh-style-body">'+(container?'<label class="mh-grid-toggle"><input type="checkbox" data-mh-grid="enabled" '+(c?.gridEnabled||c?.children?.length?'checked':'')+' '+(c?.children?.length?'disabled title="Remove or move nested components before disabling their grid"':'')+'> Enable grid inside '+(ref.kind==='page'?'page':'section')+'</label><label>Grid gap · px<input type="number" min="0" max="120" data-mh-grid="gap" value="'+Number(c?.gridGap??16)+'"></label>':'')+(s?'<div class="mh-column-preview">'+Array.from({length:12},(_,i)=>'<i class="'+(i>=(s.start||1)-1&&i<(s.start||1)-1+(s.span||12)?'filled':'')+'"></i>').join('')+'</div><div class="mh-style-pair">'+sel('span','Desktop span',s.span||12)+sel('start','Start column',s.start||0,0)+sel('tablet','Tablet span',s.tablet||s.span||12)+sel('mobile','Mobile span',s.mobile||12)+'</div>':'')+(ref.kind==='section'?'<button class="smallbutton" type="button" data-mh-grid-action="inside">+ Add component inside this grid</button>':'')+'<p class="media-note">Drag a section or item by its grid handle into another section. Blue columns show the drop position.</p></div></details>'
+ const mode=containerMode(c),modes=[['flow','Normal flow'],['stack','Vertical stack'],['row','Horizontal row · flex'],['grid','12-column grid']];
+ const placement=isContainer?'<label>Container layout<select data-mh-grid="layout">'+modes.map(([v,t])=>'<option value="'+v+'" '+(mode===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Gap · px<input type="number" min="0" max="120" data-mh-grid="gap" value="'+Number(c?.layoutGap??c?.gridGap??16)+'"></label>':'';
+ const cols=s&&gridActive?'<div class="mh-column-preview">'+Array.from({length:12},(_,i)=>'<i class="'+(i>=(s.start||1)-1&&i<(s.start||1)-1+(s.span||12)?'filled':'')+'"></i>').join('')+'</div><div class="mh-style-pair">'+sel('span','Desktop span',s.span||12)+sel('start','Start column',s.start||0,0)+sel('tablet','Tablet span',s.tablet||s.span||12)+sel('mobile','Mobile span',s.mobile||12)+'</div>':s?'<button type="button" class="smallbutton" data-mh-grid-action="enable-parent">Enable grid placement in parent</button>':'';
+ const actions=ref.kind==='section'?'<div class="mh-layout-actions"><button class="smallbutton" type="button" data-mh-grid-action="inside">+ Add inside</button><button class="smallbutton" type="button" data-mh-grid-action="wrap">Wrap in group</button>'+(c?.type==='group'&&c.children?.length&&!c.title&&!c.body?'<button class="smallbutton" type="button" data-mh-grid-action="unwrap">Ungroup</button>':'')+'</div><label>Move into another container<select data-mh-move-target><option value="">Choose destination…</option>'+flattenSections(page().sections).filter(x=>x.s.id!==ref.section&&!flattenSections(c?.children||[]).some(y=>y.s.id===x.s.id)).map(({s,depth})=>'<option value="'+esc(s.id)+'">'+esc('— '.repeat(depth)+(s.label||s.title||s.type))+'</option>').join('')+'</select></label><button type="button" class="smallbutton" data-mh-grid-action="move">Move inside</button>':'';
+ return '<details class="mh-style-group" open><summary>Layout & placement</summary><div class="mh-style-body">'+placement+cols+actions+'<p class="media-note">Drag to insert before, after, or inside. Columns only appear in Grid mode.</p></div></details>'
+}
+function wrapSection(id){
+ const loc=sectionLocation(id);if(!loc)return;change(()=>{const parent={...defaultSection('group'),title:'',body:'',label:'Group',layoutMode:'stack',gridEnabled:false,layoutGap:12,style:{...defaultSection('group').style,marginBottom:0},grid:loc.s.grid?copy(loc.s.grid):undefined,placement:loc.s.placement,children:[loc.s]};delete loc.s.placement;loc.list.splice(loc.i,1,parent);sectionId=parent.id;selectedElement=null;mode='section'})
+}
+function unwrapSection(id){
+ const loc=sectionLocation(id);if(!loc||loc.s.type!=='group'||loc.s.title||loc.s.body)return;
+ confirmDialog('Ungroup components?','Children keep their content and individual styles; styling on the group container is removed.',()=>change(()=>{const children=loc.s.children||[];for(const c of children)c.placement=loc.s.placement||'after';loc.list.splice(loc.i,1,...children);sectionId=children[0]?.id||null;selectedElement=null;mode=sectionId?'section':'page'}))
 }
 function bindGridInspector(root,ref){
  root.querySelectorAll('[data-mh-grid]').forEach(input=>input.addEventListener('change',()=>{
   const key=input.dataset.mhGrid;
-  change(()=>{const target=gridRef(ref);if(key==='enabled'){if(target?.container)target.container.gridEnabled=input.checked}else if(key==='gap'){if(target?.container)target.container.gridGap=Math.max(0,Math.min(120,Number(input.value)||0))}else setGridSlot(ref,key,input.value)},false);
+  change(()=>{const target=gridRef(ref);if(key==='layout')setContainerMode(target?.container,input.value);else if(key==='gap'){if(target?.container)target.container.layoutGap=Math.max(0,Math.min(120,Number(input.value)||0))}else setGridSlot(ref,key,input.value)},false);
   renderSidebar();renderPreview();renderInspector()
  }));
- root.querySelector('[data-mh-grid-action="inside"]')?.addEventListener('click',()=>showTemplates({section:ref.section,inside:true}))
+ root.querySelector('[data-mh-grid-action="inside"]')?.addEventListener('click',()=>showTemplates({section:ref.section,inside:true}));
+ root.querySelector('[data-mh-grid-action="enable-parent"]')?.addEventListener('click',()=>change(()=>setGridSlot(ref,'span',gridRef(ref)?.slot?.span||12)));
+ root.querySelector('[data-mh-grid-action="wrap"]')?.addEventListener('click',()=>wrapSection(ref.section));
+ root.querySelector('[data-mh-grid-action="unwrap"]')?.addEventListener('click',()=>unwrapSection(ref.section));
+ root.querySelector('[data-mh-grid-action="move"]')?.addEventListener('click',()=>{const id=root.querySelector('[data-mh-move-target]')?.value;if(!id)return status('Choose a destination first');const plan=dropPlan(id,'inside-after',ref);if(!plan)return status('Invalid destination');change(()=>moveToDrop(ref,null,plan,1))})
 }
+
 function extractGridItem(ref){
  const info=elementDetails(ref),s=info?.section;if(!info||!s)return null;
  let type='text',props={title:'',body:'',image:'',video:'',images:[],links:[]},remove=info.remove,kind=ref.kind;
- if(kind==='heading')props.title=s.title;
+ if(kind==='heading'){props.title=s.title;props.headingTag=s.headingTag||'h1'}
  else if(kind==='body')props.body=s.body;
- else if(kind==='image'){type='image';props.image=s.image}
+ else if(kind==='image'){type='image';props.image=s.image;props.imageAlt=s.imageAlt}
  else if(kind==='video'){type='video';props.video=s.video}
  else if(kind==='poster'){type='video';props.image=s.image||sampleArtwork();remove=()=>{s.image='';s.video=''}}
  else if(kind==='link'){type='links';props.links=[copy(s.links[ref.index])]}else if(kind==='html'){type='html';props.html=s.html;remove=()=>{s.html='';s.type='text'}}else if(kind==='divider'){type='divider';remove=()=>{s.type='text'}}
@@ -270,56 +301,113 @@ function extractGridItem(ref){
  if(!remove)return null;
  return {model:{...defaultSection(type),...props,style:copy(s.style||{})},remove,kind,info}
 }
+
+function containerMode(node){return node?.layoutMode||(node?.gridEnabled?'grid':node?.children?.length?'stack':'flow')}
+function setContainerMode(node,mode){if(!node||!['flow','stack','row','grid'].includes(mode))return;node.layoutMode=mode;node.gridEnabled=mode==='grid'}
+function insideMode(node){if(!node.layoutMode&&containerMode(node)==='flow')setContainerMode(node,'stack')}
+function dropPlan(targetId,where,source){
+ const target=targetId?findSection(targetId):null;
+ if(targetId&&!target)return null;
+ const ancestor=where==='inside'||where==='inside-before'||where==='inside-after'?target:targetId?parentSection(targetId):null;
+ if(source?.kind==='section'){
+  const src=findSection(source.section);if(!src||src.id===targetId)return null;
+  if(ancestor&&(ancestor.id===src.id||flattenSections(src.children||[]).some(x=>x.s.id===ancestor.id)))return null
+ }
+ if(source?.page&&source.page!==page().id)return null;
+ return {target,ancestor,where,grid:containerMode(ancestor||page())==='grid'};
+}
+function moveToDrop(ref,preset,plan,col=1){
+ if(!plan)return false;
+ const {target,ancestor,where,grid}=plan;
+ const inside=where.startsWith('inside'),atRoot=!target;
+ let source,extracted,oldRules,oldValues;
+ if(ref?.kind==='section'){const loc=sectionLocation(ref.section);if(!loc)return false;source=loc.s;loc.list.splice(loc.i,1)}
+ else if(ref){
+  if(grid&&inside&&ref.section===target?.id){
+   setGridSlot(ref,'span',Math.min(gridRef(ref)?.slot?.span||6,13-col));setGridSlot(ref,'start',col);selectedElement=ref;sectionId=ref.section;mode='element';return true
+  }
+  extracted=extractGridItem(ref);if(!extracted)return false;
+  source=extracted.model;oldValues=copy(elementRule(extracted.info).values);
+  oldRules=(site.global.designRules||[]).filter(r=>r.selector===extracted.info.selector).map(copy);
+  extracted.remove();writeElementStyle(extracted.info,null,null);site.global.designRules=(site.global.designRules||[]).filter(r=>r.selector!==extracted.info.selector);
+ }else if(preset)source=componentModel(preset);
+ if(!source)return false;
+ let list,index;
+ if(inside&&target){
+  if(!grid)insideMode(target);list=target.children??=[];
+  source.placement=where==='inside-before'?'before':'after';
+  if(source.placement==='before'){index=list.findIndex(c=>c.placement!=='before');if(index<0)index=list.length}else index=list.length
+ }else if(target){
+  const loc=sectionLocation(target.id);if(!loc)return false;
+  list=loc.list;index=loc.i+(where==='after'?1:0);source.placement=target.placement||'after'
+ }else{list=page().sections;index=list.length;delete source.placement}
+ if(grid&&(inside||atRoot)){const old=source.grid||{};source.grid={...old,start:col,span:Math.min(old.span||6,13-col)}}
+ list.splice(index,0,source);
+ sectionId=source.id;selectedElement=null;mode='section';
+ if(extracted){
+  const dest=elementDetails({page:page().id,section:source.id,kind:extracted.kind,item:source.images?.[0]?.id,index:0});
+  if(dest){for(const [k,v] of Object.entries(oldValues))writeElementStyle(dest,k,v);for(const rule of oldRules)(site.global.designRules??=[]).push({...rule,selector:dest.selector})}
+ }
+ return true
+}
 function installGridDrag(d){
  if(d.__mhGridDrag)return;d.__mhGridDrag=true;
  const type='application/x-matt-grid',component='application/x-matt-component';
- let active=null,drop=null;
+ let active=null,drop=null,leaveTimer;
  const layer=d.createElement('div');layer.className='mhGridOverlay';layer.innerHTML=Array.from({length:12},(_,i)=>'<i data-col="'+(i+1)+'"></i>').join('');d.body.append(layer);
- const clear=()=>{layer.style.display='none';drop=null};
+ const line=d.createElement('div');line.className='mhDropIndicator';line.innerHTML='<span></span>';d.body.append(line);
+ const clear=()=>{clearTimeout(leaveTimer);layer.style.display='none';line.style.display='none';drop=null};
  const getTarget=e=>{
   const section=e.target.closest?.('#site .section[data-id]'),main=d.querySelector('#site');
   if(!section&&!e.target.closest?.('#site'))return null;
-  const node=section||main,rect=node.getBoundingClientRect(),col=Math.max(1,Math.min(12,1+Math.floor((e.clientX-rect.left)/Math.max(1,rect.width)*12)));
-  return {id:section?.dataset.id||null,rect,col}
+  const node=section||main,rect=node.getBoundingClientRect(),targetId=section?.dataset.id||null;
+  const col=Math.max(1,Math.min(12,1+Math.floor((e.clientX-rect.left)/Math.max(1,rect.width)*12)));
+  if(!section)return {id:null,where:'inside',rect,col};
+  const model=findSection(targetId),isGrid=containerMode(model)==='grid';
+  const leaf=e.target.closest?.('[data-mh-part], [data-artwork]');
+  const directLeaf=leaf&&leaf.closest('.section[data-id]')===section&&!leaf.closest('.mhHoverBar,.mhElementBar');
+  const offset=e.clientY-rect.top,edge=Math.min(20,rect.height*.17);
+  let where='inside',visual=rect;
+  if(isGrid){if(e.altKey)where=offset<rect.height/2?'before':'after'}
+  else if(directLeaf){
+   const lr=leaf.getBoundingClientRect();where=e.clientY<lr.top+lr.height/2?'inside-before':'inside-after';visual=lr;
+   if(e.shiftKey){where=offset<rect.height/2?'before':'after';visual=rect}
+  }else if(offset<edge)where='before';else if(offset>rect.height-edge)where='after';else where=offset<rect.height/2?'inside-before':'inside-after';
+  return {id:targetId,where,rect:visual,containerRect:rect,col,leafRef:directLeaf?elementRef(leaf):null}
  };
- const valid=(t,ref)=>{if(!t)return false;if(ref?.kind==='section'&&t.id){const s=findSection(ref.section);if(!s||t.id===s.id||flattenSections(s.children||[]).some(x=>x.s.id===t.id))return false}return true};
- const show=(t,span)=>{layer.style.cssText='display:grid;left:'+t.rect.left+'px;top:'+t.rect.top+'px;width:'+t.rect.width+'px;height:'+Math.max(38,t.rect.height)+'px';layer.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('active',i>=t.col-1&&i<t.col-1+span))};
+ const show=(t,plan,span)=>{
+  clearTimeout(leaveTimer);layer.style.display='none';line.style.display='none';
+  if(plan.grid&&(t.where.startsWith('inside')||!t.id)){
+   const r=t.containerRect||t.rect;layer.style.cssText='display:grid;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+Math.max(38,r.height)+'px';layer.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('active',i>=t.col-1&&i<t.col-1+span));return
+  }
+  const r=t.rect,inside=t.where.startsWith('inside'),before=t.where==='before'||t.where==='inside-before';
+  line.classList.toggle('inside',inside);
+  line.style.cssText='display:block;left:'+(r.left+(inside?4:0))+'px;top:'+(before?r.top:r.bottom)+'px;width:'+Math.max(24,r.width-(inside?8:0))+'px';
+  line.firstChild.textContent=inside?(before?'Add inside · above':'Add inside · below'):(before?'Insert before':'Insert after');
+ };
  d.addEventListener('dragstart',e=>{
+  if(previewMode)return;
   const handle=e.target.closest?.('[data-mh-drag]');if(!handle)return;
-  try{active=JSON.parse(handle.dataset.mhDrag)}catch{return}
-  e.dataTransfer.setData(type,JSON.stringify(active));e.dataTransfer.effectAllowed='move';
+  try{active=JSON.parse(handle.dataset.mhDrag);d.__mhDragging=true}catch{return}
+  e.dataTransfer.setData(type,JSON.stringify(active));e.dataTransfer.effectAllowed='move'
  },true);
- d.addEventListener('dragend',()=>{active=null;clear()},true);
+ d.addEventListener('dragend',()=>{active=null;d.__mhDragging=false;clear()},true);
+ d.addEventListener('dragleave',e=>{if(!e.relatedTarget){clearTimeout(leaveTimer);leaveTimer=setTimeout(clear,120)}},true);
  d.addEventListener('dragover',e=>{
-  if(!e.dataTransfer.types.includes(type)&&!e.dataTransfer.types.includes(component))return;
-  const t=getTarget(e);if(!valid(t,active)){clear();e.stopImmediatePropagation();return}
-  e.preventDefault();e.stopImmediatePropagation();e.dataTransfer.dropEffect=active?'move':'copy';drop=t;
-  const span=Math.min(13-t.col,gridRef(active||{kind:'none'})?.slot?.span||6);show(t,span)
+  if(previewMode||(!e.dataTransfer.types.includes(type)&&!e.dataTransfer.types.includes(component)))return;
+  const t=getTarget(e),plan=t&&dropPlan(t.id,t.where,active);if(!plan){clear();e.stopImmediatePropagation();return}
+  e.preventDefault();e.stopImmediatePropagation();e.dataTransfer.dropEffect=e.dataTransfer.types.includes(type)?'move':'copy';drop=t;
+  show(t,plan,Math.min(13-t.col,gridRef(active||{kind:'none'})?.slot?.span||6))
  },true);
  d.addEventListener('drop',e=>{
-  const raw=e.dataTransfer.getData(type),preset=e.dataTransfer.getData(component);
-  if(!raw&&!preset)return;
+  if(previewMode)return;const raw=e.dataTransfer.getData(type),preset=e.dataTransfer.getData(component);if(!raw&&!preset)return;
   const t=getTarget(e)||drop;clear();let ref=null;try{if(raw)ref=JSON.parse(raw)}catch{return}
-  e.preventDefault();e.stopImmediatePropagation();if(!valid(t,ref)){status('Choose a different grid: a section cannot contain itself.');return}
-  change(()=>{
-   const destination=t.id?findSection(t.id):page();if(!destination)return;
-   const list=t.id?(destination.children??=[]):destination.sections;
-   destination.gridEnabled=true;
-   if(ref&&ref.kind!=='section'&&ref.section===t.id){
-    setGridSlot(ref,'span',Math.min(gridRef(ref)?.slot?.span||6,13-t.col));setGridSlot(ref,'start',t.col);selectedElement=ref;sectionId=ref.section;mode='element';return
-   }
-   let model,extracted;
-   if(ref?.kind==='section'){const loc=sectionLocation(ref.section);if(!loc)return;model=loc.list.splice(loc.i,1)[0]}
-   else if(ref){extracted=extractGridItem(ref);if(!extracted)return;model=extracted.model;extracted.remove()}
-   else model=componentModel(preset);
-   const old=model.grid||{};model.grid={...old,start:t.col,span:Math.min(old.span||6,13-t.col)};
-   list.push(model);sectionId=model.id;selectedElement=null;mode='section';
-   if(extracted){const dest=elementDetails({page:page().id,section:model.id,kind:extracted.kind,item: model.images?.[0]?.id,index:0});if(dest)for(const [k,v] of Object.entries(elementRule(extracted.info).values))writeElementStyle(dest,k,v)}
-  });$('#vvInspectorTabs [data-vv-tab="content"]')?.click();active=null
+  e.preventDefault();e.stopImmediatePropagation();const sameLeaf=ref&&t?.leafRef&&ref.kind===t.leafRef.kind&&ref.section===t.leafRef.section&&ref.item===t.leafRef.item&&ref.index===t.leafRef.index;const plan=t&&!sameLeaf&&dropPlan(t.id,t.where,ref);
+  if(!plan){status('Choose a different destination. A component cannot contain itself.');active=null;d.__mhDragging=false;return}
+  change(()=>moveToDrop(ref,preset,plan,t.col));$('#vvInspectorTabs [data-vv-tab="content"]')?.click();active=null;d.__mhDragging=false
  },true);
- d.defaultView.addEventListener('blur',()=>{if(!active)clear()});
+ d.defaultView.addEventListener('blur',()=>{if(!active)clear()})
 }
-
 
 function styleInspectorHTML(info,ref){
  const rule=scopedRule(info),node=$('#preview')?.contentDocument?.querySelector(info.selector),computed=node&&node.ownerDocument.defaultView.getComputedStyle(node);
@@ -377,6 +465,15 @@ function bindStyleInspector(root,info,ref){
 
 
 let selectedElement=null;
+
+function updateHeadingTag(s,value){
+ if(!/^h[1-6]$/.test(value)||value===(s.headingTag||'h1'))return;
+ const ref={page:page().id,section:s.id,kind:'heading'},old=elementDetails(ref);
+ const values=copy(elementRule(old).values),rules=(site.global.designRules||[]).filter(r=>r.selector===old.selector).map(copy);
+ writeElementStyle(old,null,null);site.global.designRules=(site.global.designRules||[]).filter(r=>r.selector!==old.selector);s.headingTag=value;const next=elementDetails(ref);
+ for(const [k,v] of Object.entries(values))writeElementStyle(next,k,v);for(const r of rules)site.global.designRules.push({...r,selector:next.selector})
+}
+
 function elementDetails(ref){
  if(!ref)return null;
  const g=site.global,p=site.pages.find(x=>x.id===ref.page),s=findSection(ref.section,p);
@@ -395,9 +492,9 @@ function elementDetails(ref){
  }else if(ref.kind==='footer'){
   name='Footer text';selector='#mattFooter';add('Footer text',g,'footerText','textarea');
  }else if(s){
-  if(ref.kind==='heading'){name='Heading';selector=base+' > h1';add('Heading text',s,'title','textarea');remove=()=>{s.title=''}}
+  if(ref.kind==='heading'){name='Heading';selector=base+' > '+(/^h[1-6]$/.test(s.headingTag||'')?s.headingTag:'h1');add('Heading text',s,'title','textarea');add('Semantic heading',s,'headingTag','select');remove=()=>{s.title=''}}
   else if(ref.kind==='body'){name='Text';selector=base+' > p[data-mh-part="body"], '+base+' > .cols > div > p';add('Body text',s,'body','textarea');remove=()=>{s.body=''}}
-  else if(ref.kind==='image'){name='Image';selector=base+' > img, '+base+' > .cols > div > img';add('Image URL',s,'image');remove=()=>{s.image=''}}
+  else if(ref.kind==='image'){name='Image';selector=base+' > img, '+base+' > .cols > div > img';add('Image URL',s,'image');add('Alternative text',s,'imageAlt');remove=()=>{s.image=''}}
   else if(ref.kind==='html'){name='HTML component';selector=base+' > iframe';add('HTML source',s,'html','textarea')}
   else if(ref.kind==='divider'){name='Divider';selector=base+' > hr'}
   else if(ref.kind==='video'){name='Video';selector=base+' > video';add('Video URL',s,'video');remove=()=>{s.video=''}}
@@ -407,7 +504,7 @@ function elementDetails(ref){
    const item=s.images[i],tile=base+' > .tiles > [data-artwork="'+CSS.escape(item.id)+'"]';
    name=(ref.kind==='artwork-image'?'Artwork image':ref.kind==='artwork-caption'?'Artwork caption':'Artwork link')+' · '+(i+1);
    selector=tile+(ref.kind==='artwork-image'?' img':ref.kind==='artwork-caption'?' small':'');
-   if(ref.kind==='artwork-image')add('Image URL',item,'src');
+   if(ref.kind==='artwork-image'){add('Image URL',item,'src');add('Alternative text',item,'alt')}
    add('Artwork title',item,'title');add('Artwork description',item,'caption','textarea');
    if(ref.kind==='artwork-link')fields.push({label:'Artwork destination',value:'#/artwork/'+item.id,readonly:true});
    if(ref.kind!=='artwork-caption')remove=()=>s.images.splice(i,1);
@@ -468,7 +565,7 @@ function renderElementInspector(){
  const node=$('#preview')?.contentDocument?.querySelector(info.selector);
  const computed=node&&node.ownerDocument.defaultView.getComputedStyle(node);
  const hex=v=>{if(/^#[0-9a-f]{6}$/i.test(v||''))return v;const rgb=String(v||'').match(/\d+(?:\.\d+)?/g);return rgb&&rgb.length>=3?'#'+rgb.slice(0,3).map(n=>Math.min(255,Math.round(+n)).toString(16).padStart(2,'0')).join(''):'#ffffff'};
- let content=info.fields.map((f,i)=>f.readonly?'<div class="field"><label>'+esc(f.label)+'</label><input readonly value="'+esc(f.value)+'"></div>':field(f.label,f.obj[f.key]??'','el:'+i,f.type,f.type==='select'?[['text','Text link'],['button','Solid button'],['outline','Outline button']].map(([v,t])=>'<option value="'+v+'" '+((f.obj[f.key]||'text')===v?'selected':'')+'>'+t+'</option>').join(''):'')).join('');
+ let content=info.fields.map((f,i)=>f.readonly?'<div class="field"><label>'+esc(f.label)+'</label><input readonly value="'+esc(f.value)+'"></div>':field(f.label,f.obj[f.key]??'','el:'+i,f.type,f.type==='select'?(f.key==='headingTag'?['h1','h2','h3','h4','h5','h6'].map(v=>[v,v.toUpperCase()]):[['text','Text link'],['button','Solid button'],['outline','Outline button']]).map(([v,t])=>'<option value="'+v+'" '+((f.obj[f.key]||(f.key==='headingTag'?'h1':'text'))===v?'selected':'')+'>'+t+'</option>').join(''):'')).join('');
  const style=styleInspectorHTML(info,info.ref);
  root.innerHTML='<div data-mh-tab="all"><div class="eyebrow">Edit selected element</div><h2>'+esc(info.name)+'</h2><p>'+esc(info.section?.title||info.section?.type||'Site-wide element')+'</p><button type="button" id="mhParent" class="smallbutton">'+(info.section?'← Parent section':'← Site settings')+'</button></div>'+
  '<div data-mh-tab="content"><div class="subheading">Item content</div>'+content+(info.remove?'<button type="button" id="mhDeleteItem" class="smallbutton danger">Delete selected item</button>':'')+'</div>'+
@@ -478,7 +575,7 @@ function renderElementInspector(){
  root.querySelectorAll('[data-field]').forEach(input=>{let started=false;input.addEventListener('focus',()=>started=false);input.addEventListener('input',()=>{
   const f=info.fields[+input.dataset.field.split(':')[1]];if(!f||f.readonly)return;
   const v=f.type==='number'?Number(input.value):input.value;if(v===f.obj[f.key])return;
-  if(!started){checkpoint(captureHistory());started=true}f.obj[f.key]=v;markDraft();renderSidebar();renderPreview()
+  if(!started){checkpoint(captureHistory());started=true}if(f.key==='headingTag'){updateHeadingTag(f.obj,v);setTimeout(renderInspector,0)}else f.obj[f.key]=v;markDraft();renderSidebar();renderPreview()
  })});
  bindStyleInspector(root,info,info.ref);
  root.querySelector('#mhParent').onclick=()=>{mode=info.section?'section':'design';selectedElement=null;render();$('#vvInspectorTabs [data-vv-tab="content"]')?.click()};
@@ -499,7 +596,7 @@ function enhancePreview(){
  const d=$('#preview')?.contentDocument;if(!d||!site)return;
  installGridDrag(d);if(!d.__mhKeyboard){d.__mhKeyboard=true;d.addEventListener('keydown',handleEditorKeys,true)}d.body.classList.toggle('mh-clean-preview',previewMode);
  if(!d.getElementById('mhHoverStyles')){
-  const st=d.createElement('style');st.id='mhHoverStyles';st.textContent='.mh-clean-preview .mhHoverBar,.mh-clean-preview .mhHoverLabel,.mh-clean-preview .mhResize,.mh-clean-preview .mhItemPlus,.mh-clean-preview .mhSectionPlus,.mh-clean-preview .mhElementBar,.mh-clean-preview .mhGridOverlay{display:none!important}.mh-clean-preview .mh-element-outline,.mh-clean-preview .mh-element-selected,.mh-clean-preview .section:hover,.mh-clean-preview .section.mh-selected{outline:none!important}.mhGridOverlay{position:fixed;display:none;grid-template-columns:repeat(12,minmax(0,1fr));z-index:2147482999;pointer-events:none;border:1px dashed #086ced;background:#086ced0b}.mhGridOverlay i{border-right:1px dashed #086ced88;min-height:38px}.mhGridOverlay i.active{background:#086ced55;outline:1px solid #086ced}.section.mh-layout-grid:empty{min-height:70px}.mhSectionPlus,.mhItemPlus{display:none;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;border:0;border-radius:50%;background:#086ced;color:white;font:26px/1 Arial,sans-serif;box-shadow:0 3px 9px #0003;cursor:pointer;z-index:2147483002;padding:0;opacity:1}.mhSectionPlus{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%)}.section:hover>.mhSectionPlus,.section.mh-selected>.mhSectionPlus,.mhSectionPlus:focus-visible{display:flex}.mhSectionPlus:hover,.mhItemPlus:hover{background:#0056c7}.mhItemPlus{position:fixed}.mh-element-hovering .section>.mhSectionPlus{display:none!important}.section{position:relative}.section:hover,.section.mh-selected{outline:2px solid #3263e9!important;outline-offset:3px}.mhHoverBar{display:none;position:absolute;right:0;top:-37px;background:#315fe6;color:white;z-index:100;align-items:center;box-shadow:0 3px 12px #0003;border-radius:3px;white-space:nowrap}.section:hover>.mhHoverBar,.section.mh-selected>.mhHoverBar{display:flex}.mhHoverBar button{background:none;color:#fff;border:0;cursor:pointer;width:33px;height:33px;display:grid;place-items:center;font-size:18px}.mhHoverBar button:hover{background:#1d45bc}.mhHoverBar .mhMove{cursor:grab;touch-action:none}.mhHoverBar .mhDivider{width:1px;height:21px;background:#ffffff55}.mhResize{display:none;position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;background:#fff;border:2px solid #3263e9;cursor:nwse-resize;z-index:101;touch-action:none}.section:hover>.mhResize,.section.mh-selected>.mhResize{display:block}.mhHoverLabel{display:none;position:absolute;bottom:-21px;left:0;background:#315fe6;color:white;padding:2px 6px;font:10px/16px Arial;z-index:10}.section:hover>.mhHoverLabel,.section.mh-selected>.mhHoverLabel{display:block}';d.head.appendChild(st)
+  const st=d.createElement('style');st.id='mhHoverStyles';st.textContent='.mhDropIndicator{display:none;position:fixed;height:3px;background:#086ced;z-index:2147483003;pointer-events:none;box-shadow:0 0 0 1px #fff}.mhDropIndicator.inside{background:#15966f}.mhDropIndicator span{position:absolute;left:0;top:-23px;background:#086ced;color:white;font:11px Arial;padding:4px 8px;border-radius:3px;white-space:nowrap}.mhDropIndicator.inside span{background:#15966f}.mh-clean-preview .mhDropIndicator,.mh-clean-preview .mhHoverBar,.mh-clean-preview .mhHoverLabel,.mh-clean-preview .mhResize,.mh-clean-preview .mhItemPlus,.mh-clean-preview .mhSectionPlus,.mh-clean-preview .mhElementBar,.mh-clean-preview .mhGridOverlay{display:none!important}.mh-clean-preview .mh-element-outline,.mh-clean-preview .mh-element-selected,.mh-clean-preview .section:hover,.mh-clean-preview .section.mh-selected{outline:none!important}.mhGridOverlay{position:fixed;display:none;grid-template-columns:repeat(12,minmax(0,1fr));z-index:2147482999;pointer-events:none;border:1px dashed #086ced;background:#086ced0b}.mhGridOverlay i{border-right:1px dashed #086ced88;min-height:38px}.mhGridOverlay i.active{background:#086ced55;outline:1px solid #086ced}.section.mh-layout-grid:empty{min-height:70px}.mhSectionPlus,.mhItemPlus{display:none;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;border:0;border-radius:50%;background:#086ced;color:white;font:26px/1 Arial,sans-serif;box-shadow:0 3px 9px #0003;cursor:pointer;z-index:2147483002;padding:0;opacity:1}.mhSectionPlus{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%)}.section:hover>.mhSectionPlus,.section.mh-selected>.mhSectionPlus,.mhSectionPlus:focus-visible{display:flex}.mhSectionPlus:hover,.mhItemPlus:hover{background:#0056c7}.mhItemPlus{position:fixed}.mh-element-hovering .section>.mhSectionPlus{display:none!important}.section{position:relative}.section:hover,.section.mh-selected{outline:2px solid #3263e9!important;outline-offset:3px}.mhHoverBar{display:none;position:absolute;right:0;top:-37px;background:#315fe6;color:white;z-index:100;align-items:center;box-shadow:0 3px 12px #0003;border-radius:3px;white-space:nowrap}.section:hover>.mhHoverBar,.section.mh-selected>.mhHoverBar{display:flex}.mhHoverBar button{background:none;color:#fff;border:0;cursor:pointer;width:33px;height:33px;display:grid;place-items:center;font-size:18px}.mhHoverBar button:hover{background:#1d45bc}.mhHoverBar .mhMove{cursor:grab;touch-action:none}.mhHoverBar .mhDivider{width:1px;height:21px;background:#ffffff55}.mhResize{display:none;position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;background:#fff;border:2px solid #3263e9;cursor:nwse-resize;z-index:101;touch-action:none}.section:hover>.mhResize,.section.mh-selected>.mhResize{display:block}.mhHoverLabel{display:none;position:absolute;bottom:-21px;left:0;background:#315fe6;color:white;padding:2px 6px;font:10px/16px Arial;z-index:10}.section:hover>.mhHoverLabel,.section.mh-selected>.mhHoverLabel{display:block}';d.head.appendChild(st)
  }
  const select=(id,tab)=>{selectedElement=null;sectionId=id;mode='section';renderSidebar();renderInspector();d.querySelectorAll('#site .section').forEach(x=>x.classList.toggle('mh-selected',x.dataset.id===id));if(tab)$('#vvInspectorTabs [data-vv-tab="'+tab+'"]')?.click()};
  const reorder=(id,delta)=>moveSection(id,delta);
@@ -515,7 +612,7 @@ function enhancePreview(){
   const bar=d.createElement('div');bar.className='mhHoverBar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Section editing tools');
   const button=(icon,title,fn,cls)=>{const b=d.createElement('button');b.type='button';b.textContent=icon;b.title=title;b.setAttribute('aria-label',title);if(cls)b.className=cls;b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};bar.appendChild(b);return b};
   const divider=()=>{const x=d.createElement('span');x.className='mhDivider';bar.appendChild(x)};
-  const move=button('✥','Drag section into a 12-column grid',()=>{},'mhMove');move.draggable=true;move.dataset.mhDrag=JSON.stringify({page:page().id,section:id,kind:'section'});
+  const move=button('✥','Drag section · before, after or inside',()=>{},'mhMove');move.draggable=true;move.dataset.mhDrag=JSON.stringify({page:page().id,section:id,kind:'section'});
   button('↑','Move up',()=>reorder(id,-1));button('↓','Move down',()=>reorder(id,1));
   button('▣','Select in Navigator',()=>{select(id,'content');$('#sections [data-section="'+CSS.escape(id)+'"]')?.scrollIntoView({block:'nearest'})});
   divider();
@@ -560,7 +657,7 @@ function enhancePreview(){
    if(!node.closest('#site,#nav,#brand,#mattFooter'))return null;
    const r=elementRef(node);return r&&elementDetails(r)?{node,ref:r}:null
   };
-  const hide=()=>{clearTimeout(timer);if(hovered)hovered.classList.remove('mh-element-outline');hovered=null;ref=null;bar.style.display='none';plus.style.display='none';d.body.classList.remove('mh-element-hovering')};
+  const hide=()=>{if(d.__mhDragging)return;clearTimeout(timer);if(hovered)hovered.classList.remove('mh-element-outline');hovered=null;ref=null;bar.style.display='none';plus.style.display='none';d.body.classList.remove('mh-element-hovering')};
   const later=()=>{clearTimeout(timer);timer=setTimeout(hide,320)};
   const position=()=>{
    if(!hovered?.isConnected){hide();return}
@@ -576,7 +673,7 @@ function enhancePreview(){
    hovered=hit.node;ref=hit.ref;hovered.classList.add('mh-element-outline');d.body.classList.add('mh-element-hovering');
    const info=elementDetails(ref);bar.replaceChildren();const label=d.createElement('span');label.textContent=info.name;bar.append(label);
    const button=(icon,title,action,cls='')=>{const btn=d.createElement('button');btn.type='button';btn.textContent=icon;btn.title=title;btn.setAttribute('aria-label',title);btn.className=cls;btn.onclick=e=>{e.preventDefault();e.stopPropagation();const chosen=ref;if(chosen)action(chosen)};bar.append(btn)};
-   if(ref.section){button('✥','Drag item into grid',()=>{});const grip=bar.lastElementChild;grip.draggable=true;grip.dataset.mhDrag=JSON.stringify(ref);grip.style.cursor='grab'}
+   if(ref.section){button('✥','Drag item · before, after or inside',()=>{});const grip=bar.lastElementChild;grip.draggable=true;grip.dataset.mhDrag=JSON.stringify(ref);grip.style.cursor='grab'}
    button('✎','Edit selected item',r=>openElement(r,'content'));
    button('◈','Style selected item',r=>openElement(r,'style'));
    button('⚙','Advanced item settings',r=>openElement(r,'advanced'));
@@ -639,9 +736,42 @@ function sampleArtwork(i=0){
  const pool=[...new Set(site.pages.flatMap(p=>flattenSections(p.sections).map(x=>x.s)).flatMap(s=>[s.image,...(s.images||[]).map(x=>x.src)]).filter(x=>typeof x==='string'&&x&&!x.startsWith('data:')))];
  return pool.length?pool[i%pool.length]:demoArt(i)
 }
+
+function designedComponent(key){
+ const pad=(n)=>({paddingTop:n,paddingBottom:n,paddingLeft:n,paddingRight:n}),
+ text=(title,body='',style={},label='')=>{const s=defaultSection('text');return {...s,title,body,headingTag:'h2',label,style:{...s.style,marginBottom:0,titleSize:32,titleWeight:500,titleLineHeight:1.12,bodySize:16,lineHeight:1.55,...style}}};
+ const image=(i,title='',body='',style={})=>{const s=defaultSection('image');return {...s,title,body,headingTag:'h3',image:sampleArtwork(i),imageAlt:title||'Sample artwork',style:{...s.style,marginBottom:0,titleSize:20,titleWeight:500,bodySize:13,imageFit:'cover',imageAspect:'4/3',...style}}};
+ const button=(label,destination='contact',outline=false)=>{const s=defaultSection('links');return {...s,title:'',label,links:[{text:label,url:'#/'+(site.pages.some(p=>p.id===destination)?destination:page().id),appearance:outline?'outline':'button'}],style:{...s.style,marginBottom:0,fontSize:14}}};
+ const group=(label,children,style={},layoutMode='stack',gap=16)=>{const s=defaultSection('group');return {...s,title:'',body:'',label,layoutMode,gridEnabled:layoutMode==='grid',layoutGap:gap,children,style:{...s.style,marginBottom:0,...style}}};
+ const kicker=(t,color='#76716b')=>text('',t,{bodySize:11,weight:600,bodyColor:color,marginBottom:0},'Eyebrow');
+ const mainHeading=(h,b='',style={})=>text(h,b,{titleSize:52,titleWeight:500,titleLineHeight:1.05,titleTracking:-1.2,bodySize:16,...style},'Headline');
+ const card=(i,h,b)=>group(h,[image(i,'','',{imageAspect:'4/3'}),text(h,b,{titleSize:21,bodySize:14})],{},'stack',8);
+ const row=(label,children,style={},gap=24)=>group(label,children,style,'row',gap);
+ const route=(name)=>site.pages.some(p=>p.id===name)?name:page().id;
+ switch(key){
+  case 'stack':return group('Vertical group',[],{minHeight:72},'stack',12);
+  case 'row':return group('Horizontal group',[],{minHeight:72},'row',20);
+  case 'museumhero':return group('Editorial portfolio hero',[kicker('ARTIST PORTFOLIO  /  SELECTED WORK'),mainHeading('A closer look at the everyday.','A collection of painting, photography and works on paper, shaped by observation and material.'),image(0,'','',{imageAspect:'16/9',imageMaxHeight:570}),row('Hero caption',[text('','Selected works · Studio collection',{bodySize:12,color:'#777'}),button('Explore the collection','gallery',true)],{},12)],{...pad(24),background:'#f5f3ee'},'stack',18);
+  case 'splitfeature':return row('Asymmetric studio feature',[group('Editorial introduction',[kicker('THE STUDIO'),mainHeading('An ongoing conversation.','The practice explores space, color and the relationship between familiar objects.',{titleSize:43}),button('About the artist','about',true)],{...pad(24)},'stack',14),image(2,'','',{imageAspect:'4/5',imageMaxHeight:600})],{background:'#f7f5f1',...pad(22)},28);
+  case 'darkstatement':return group('Dark editorial statement',[kicker('A NOTE FROM THE STUDIO','#c5bfb3'),mainHeading('Between light and shadow.','The work invites a second look at the things we pass every day.',{titleSize:48,titleColor:'#f5f3ed',bodyColor:'#d6d1c9',align:'center'}),button('View selected work','gallery',true)],{...pad(38),color:'#f5f3ed',background:'#242522',align:'center'},'stack',18);
+  case 'artcards':return group('Featured collection cards',[kicker('SELECTED COLLECTIONS'),text('Explore the body of work','Three perspectives on form, light and memory.',{titleSize:34}),row('Artwork cards',[card(1,'Works on paper','Studies in texture and mark-making.'),card(3,'Painting','Explorations of color and form.'),card(5,'Photography','Observations of the everyday.')],{},24)],{...pad(16)},'stack',16);
+  case 'exhibition':return group('Exhibition feature',[image(4,'','',{imageAspect:'21/9',imageMaxHeight:390}),row('Exhibition details',[text('Recent exhibitions','A selection of presentations and ongoing projects.',{titleSize:35}),group('Exhibition information',[kicker('EXHIBITIONS'),text('Selected work','Paintings, drawings and photographic studies.',{titleSize:22,bodySize:14}),button('View CV','cv',true)],{},'stack',10)],{},28)],{...pad(14)},'stack',18);
+  case 'journal':return group('Studio journal',[kicker('FROM THE STUDIO'),text('Notes, observations and recent work','An editorial view of the process behind the collection.',{titleSize:37}),row('Journal cards',[card(6,'Looking closely','An exploration of everyday detail.'),card(7,'Material and memory','A reflection on the creative process.')],{},22)],{...pad(18),background:'#f6f5f2'},'stack',16);
+  case 'quoteeditorial':return group('Editorial pull quote',[kicker('STUDIO NOTES','#89847a'),text('“The work begins with observation.”','— Sample studio statement',{titleSize:43,titleWeight:400,titleLineHeight:1.12,titleTracking:-.7,bodySize:14,align:'center'})],{...pad(48),background:'#f0ede7',align:'center'},'stack',16);
+  case 'contactcta':return group('Contact call to action',[kicker('GET IN TOUCH'),mainHeading('Let’s start a conversation.','For exhibitions, availability and general inquiries, get in touch with the studio.',{titleSize:42}),button('Contact the studio','contact')],{...pad(34),background:'#f1f0ed'},'stack',14);
+  case 'biography':return row('Artist biography',[image(3,'','',{imageAspect:'3/4'}),group('Biography',[kicker('ABOUT THE ARTIST'),text('The artist and the practice','Working across painting, photography and drawing, the studio explores the relationship between image, material and lived experience.',{titleSize:36}),text('','The collection reflects an ongoing interest in observation, light and the details of everyday life.',{bodySize:15}),button('Read more','about',true)],{...pad(16)},'stack',12)],{},28);
+  case 'process':return group('Creative process',[kicker('IN THE STUDIO'),text('From observation to finished work','A considered approach to making.',{titleSize:34}),row('Process steps',[text('01. Observe','Find inspiration in the quiet details.',{titleSize:25,bodySize:15,...pad(16),background:'#f3f1ed'}),text('02. Explore','Experiment with form, texture and color.',{titleSize:25,bodySize:15,...pad(16),background:'#f3f1ed'}),text('03. Refine','Bring the work into focus.',{titleSize:25,bodySize:15,...pad(16),background:'#f3f1ed'})],{},14)],{},18);
+  case 'inquiry':return group('Inquiry information',[text('Questions about the work?','Get practical information about availability and exhibitions.',{titleSize:32}),row('Inquiry details',[text('Artwork availability','Contact the studio for current availability and details.',{titleSize:21,bodySize:15}),text('Exhibitions','Explore the portfolio and CV for selected presentations.',{titleSize:21,bodySize:15})],{},24),button('Send an inquiry','contact',true)],{...pad(30),background:'#f7f6f3'},'stack',16);
+  case 'minimalgallery':{const g=componentModel('gallery');g.title='';g.label='Selected artwork';g.images=g.images.map((w,i)=>({...w,title:['Field study','Untitled','Quiet forms'][i],caption:'Sample artwork'}));g.style.marginBottom=0;return group('Minimal gallery feature',[kicker('SELECTED WORKS'),mainHeading('An archive of observations.','Paintings and works on paper.',{titleSize:39}),g,button('View gallery','gallery',true)],{...pad(18)},'stack',16)}
+  default:return null
+ }
+}
+
 function componentModel(key){
+ const designed=designedComponent(key);if(designed){designed.style.marginBottom=36;return designed}
+
  if(['grid','grid2','grid3','grid4','splitgrid','cards','spacer','divider'].includes(key)){
-  const count=({grid2:2,grid3:3,grid4:4,splitgrid:2,cards:3})[key]||0,base=defaultSection(key==='divider'?'divider':'grid');base.title='';base.body='';base.gridEnabled=key!=='divider';base.gridGap=20;base.style.minHeight=key==='divider'?0:key==='spacer'?64:count?0:70;base.children=[];
+  const count=({grid2:2,grid3:3,grid4:4,splitgrid:2,cards:3})[key]||0,base=defaultSection(key==='divider'?'divider':'grid');base.title='';base.body='';base.gridEnabled=key!=='divider'&&key!=='spacer';base.layoutMode=base.gridEnabled?'grid':'flow';base.gridGap=20;base.style.minHeight=key==='divider'?0:key==='spacer'?64:count?0:70;base.children=[];
   for(let i=0;i<count;i++){const child=componentModel(key==='cards'?'image':key==='splitgrid'&&i===1?'image':'text');child.title=key==='cards'?'Featured work '+(i+1):'Column '+(i+1);if(key==='cards')child.image=sampleArtwork(i+1);child.grid={span:key==='splitgrid'?(i===0?4:8):12/count,tablet:count===4?6:12/count,mobile:12};base.children.push(child)}
   return base
  }
@@ -670,8 +800,9 @@ function componentModel(key){
  return result
 }
 const componentCatalog=[
+ ['Featured sections',[['museumhero','Editorial portfolio hero','Large editorial headline, image and navigation'],['splitfeature','Asymmetric studio feature','Flexible two-part media and text'],['artcards','Featured collection cards','Three individually editable artwork cards'],['darkstatement','Dark editorial statement','High-contrast call to action'],['exhibition','Exhibition feature','Wide artwork with exhibition details'],['journal','Studio journal','Editorial image and article cards'],['quoteeditorial','Editorial pull quote','Large type on a warm neutral surface'],['contactcta','Contact call to action','Clean contact section'],['biography','Artist biography','Image with nested biography content'],['process','Creative process','Three modular process steps'],['inquiry','Inquiry information','Editable Q&A and contact invitation'],['minimalgallery','Minimal gallery feature','Intro and gallery with navigation']]],
  ['Text',[['heading','Heading','Standalone title'],['paragraph','Paragraph','Editorial body copy'],['text','Text & introduction','Heading with body copy'],['quote','Pull quote','Large editorial statement']]],
- ['Layouts',[['hero','Full-width hero','Large image and title'],['columns','Two columns','Text and image'],['editorial','Editorial feature','Asymmetric image and text'],['grid','Empty 12-column grid','Drop any section or component inside'],['grid2','Two-column grid','Two nested editable blocks'],['grid3','Three-column grid','Three nested editable blocks'],['grid4','Four-column grid','Four nested editable blocks'],['splitgrid','4 / 8 split grid','Asymmetrical nested layout'],['cards','Artwork cards','Three individually editable cards'],['spacer','Spacer','Adjustable blank space'],['divider','Divider','Horizontal rule']]],
+ ['Layouts',[['hero','Full-width hero','Large image and title'],['columns','Two columns','Text and image'],['editorial','Editorial feature','Asymmetric image and text'],['stack','Vertical group','Natural stacked components'],['row','Horizontal group','Flexible row of components'],['grid','Empty 12-column grid','Opt-in column snapping'],['grid2','Two-column grid','Two nested editable blocks'],['grid3','Three-column grid','Three nested editable blocks'],['grid4','Four-column grid','Four nested editable blocks'],['splitgrid','4 / 8 split grid','Asymmetrical nested layout'],['cards','Artwork cards','Three individually editable cards'],['spacer','Spacer','Adjustable blank space'],['divider','Divider','Horizontal rule']]],
  ['Media',[['image','Single image','Artwork and caption'],['gallery','Image gallery','Three-column grid'],['masonry','Masonry gallery','Stacked artwork'],['filmstrip','Filmstrip','Horizontal artwork'],['video','Video feature','Poster and editable video URL']]],
  ['Links & buttons',[['links','Link collection','Editable navigation links'],['button','Solid button','Filled call to action'],['outline','Outline button','Outlined call to action']]],
  ['Advanced',[['html','Custom HTML','Editable source markup']]]
@@ -702,7 +833,7 @@ function copyComponentSection(original){
  return c
 }
 function insertComponent(model,anchor,inside=false){
- const loc=sectionLocation(anchor),parent=loc?.s;const list=inside&&parent?(parent.children??=[]):loc?.list||page().sections;if(inside&&parent)parent.gridEnabled=true;
+ const loc=sectionLocation(anchor),parent=loc?.s;const list=inside&&parent?(parent.children??=[]):loc?.list||page().sections;if(inside&&parent){insideMode(parent);model.placement='after'}else if(loc?.s)model.placement=loc.s.placement||'after';
  const i=inside?-1:list.findIndex(x=>x.id===anchor);list.splice(i>=0?i+1:list.length,0,model);selectedElement=null;sectionId=model.id;mode='section';
 }
 function openInsertedComponent(){
@@ -710,7 +841,7 @@ function openInsertedComponent(){
  const id=sectionId;setTimeout(()=>{if(id!==sectionId)return;$('#sections [data-section="'+CSS.escape(id||'')+'"]')?.scrollIntoView({block:'nearest'});const d=$('#preview')?.contentDocument;d?.querySelector('#site .section[data-id="'+CSS.escape(id||'')+'"]')?.scrollIntoView({block:'nearest'})},250)
 }
 function showTemplates(context){
- const ref=context?.kind?context:null,anchor=context?.section||null,owner=findSection(anchor),info=ref?elementDetails(ref):null;
+ const ref=context?.kind?context:null,anchor=context?.section||null,owner=findSection(anchor),info=ref?elementDetails(ref):null;let placementInside=!!context?.inside;
  const nav=ref?.kind==='nav',itemArtwork=ref?.kind?.startsWith('artwork-'),itemLink=ref?.kind==='link';
  const models=new Map(),special=[];
  const card=(key,title,desc,model,action,group)=>{models.set(key,{model,action,title,desc,group});return '<button type="button" class="template mh-library-card" data-template="'+esc(key)+'" data-group="'+esc(group)+'">'+componentPreview(model)+'<strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></button>'};
@@ -763,13 +894,13 @@ function showTemplates(context){
   if(original)special.push(card('copy-menu-page','Duplicate menu page','Copies the page and adds a new menu item.',original.sections[0]||componentModel('text'),()=>newPageWith(null,true),'Selected component'))
  }
  const groups=componentCatalog.map(([group,entries])=>[group,entries.map(([key,title,desc])=>{
-  const model=componentModel(key);return card(key,title,desc,model,()=>nav?newPageWith(copy(model)):insertComponent(copy(model),anchor,!!context?.inside),group)
+  const model=componentModel(key);return card(key,title,desc,model,()=>nav?newPageWith(copy(model)):insertComponent(copy(model),anchor,placementInside),group)
  }).join('')]);
  if(special.length)groups.unshift(['Selected component',special.join('')]);
- const subtitle=nav?'Choose a starter layout for a new navigation page.':context?.inside?'Add a nested component inside the selected grid.':owner?'Insert below '+(owner.title||owner.type)+', or add a matching item.':'Choose a ready-to-edit component. Sample images and content are included.';
+ const subtitle=nav?'Choose a starter layout for a new navigation page.':context?.inside?'Add a nested component inside the selected container.':owner?'Insert below '+(owner.title||owner.type)+', or add a matching item.':'Choose a ready-to-edit component. Sample images and content are included.';
  const active=ref?.kind==='heading'||ref?.kind==='body'?'Text':ref?.kind==='image'||ref?.kind==='poster'||ref?.kind==='video'?'Media':ref?.kind==='link'?'Links & buttons':'All';
- openModal('Component library',subtitle,'<div class="mh-library-controls"><input id="mhLibrarySearch" type="search" placeholder="Search components…" aria-label="Search components"><div class="mh-library-tabs">'+['All',...groups.map(x=>x[0])].map(g=>'<button type="button" class="smallbutton" data-mh-group="'+esc(g)+'">'+esc(g)+'</button>').join('')+'</div></div><div id="mhLibraryGroups">'+groups.map(([g,c])=>'<section class="mh-library-group" data-library-group="'+esc(g)+'"><h3>'+esc(g)+'</h3><div class="templates">'+c+'</div></section>').join('')+'</div><p id="mhLibraryEmpty" hidden>No matching components.</p>');
- const search=$('#mhLibrarySearch');let group=special.length?'All':active;
+ openModal('Component library',subtitle,(owner&&!nav?'<div class="mh-placement-control"><span>Insert</span><button type="button" data-insert-mode="after" class="smallbutton '+(!placementInside?'active':'')+'">After section</button><button type="button" data-insert-mode="inside" class="smallbutton '+(placementInside?'active':'')+'">Inside section</button></div>':'')+'<div class="mh-library-controls"><input id="mhLibrarySearch" type="search" placeholder="Search components…" aria-label="Search components"><div class="mh-library-tabs">'+['All',...groups.map(x=>x[0])].map(g=>'<button type="button" class="smallbutton" data-mh-group="'+esc(g)+'">'+esc(g)+'</button>').join('')+'</div></div><div id="mhLibraryGroups">'+groups.map(([g,c])=>'<section class="mh-library-group" data-library-group="'+esc(g)+'"><h3>'+esc(g)+'</h3><div class="templates">'+c+'</div></section>').join('')+'</div><p id="mhLibraryEmpty" hidden>No matching components.</p>');
+ $('#modalbody').querySelectorAll('[data-insert-mode]').forEach(b=>b.onclick=()=>{placementInside=b.dataset.insertMode==='inside';$('#modalbody').querySelectorAll('[data-insert-mode]').forEach(x=>x.classList.toggle('active',x===b));$('#modalsub').textContent=placementInside?'Add a component inside '+(owner.label||owner.title||owner.type)+'.':'Insert after '+(owner.label||owner.title||owner.type)+'.'});const search=$('#mhLibrarySearch');let group=special.length?'All':!ref?'Featured sections':active;
  const filter=()=>{const q=search.value.trim().toLowerCase();let count=0;$('#modalbody').querySelectorAll('[data-library-group]').forEach(el=>{let shown=0;el.querySelectorAll('[data-template]').forEach(btn=>{const ok=(group==='All'||btn.dataset.group===group)&&(!q||btn.textContent.toLowerCase().includes(q));btn.hidden=!ok;shown+=Number(ok)});el.hidden=!shown;count+=shown});$('#mhLibraryEmpty').hidden=!!count;$('#modalbody').querySelectorAll('[data-mh-group]').forEach(b=>b.classList.toggle('active',b.dataset.mhGroup===group))};
  search.oninput=filter;$('#modalbody').querySelectorAll('[data-mh-group]').forEach(b=>b.onclick=()=>{group=b.dataset.mhGroup;filter()});
  $('#modalbody').querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{const entry=models.get(b.dataset.template);if(!entry)return;change(entry.action);openInsertedComponent()});

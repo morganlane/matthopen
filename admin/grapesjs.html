@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matt Hopen — GrapesJS Visual Builder</title>
+<link rel="stylesheet" href="https://unpkg.com/grapesjs@0.22.14/dist/css/grapes.min.css">
+<style>
+:root{--bg:#15191e;--panel:#1c2229;--line:#343d48;--mint:#a4f1d5}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);font:12px/1.5 Inter,Helvetica,Arial,sans-serif;color:#e1e6ec}
+header{height:52px;background:#161b20;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
+.brand{font-size:13px;font-weight:700;letter-spacing:.02em;white-space:nowrap}.brand span{color:var(--mint)}
+select,button,a.action{background:#252d36;color:#e0e6ec;border:1px solid #3a4552;border-radius:4px;padding:8px 11px;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,a.action:hover{background:#35414e}button.primary{background:var(--mint);color:#111b1c;border-color:var(--mint);font-weight:700}
+button:disabled{opacity:.6;cursor:wait}.grow{flex:1}#status{color:#9eaab7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:35vw}
+#editor{height:calc(100vh - 52px)}.gjs-one-bg{background:#1b2229}.gjs-two-color{color:#d1d9e2}.gjs-three-bg{background:#29323d}.gjs-four-color,.gjs-four-color-h:hover{color:var(--mint)}.gjs-pn-panel{background:#1b2229}.gjs-block{border-color:#37414c;min-height:76px}.gjs-block:hover{color:var(--mint)}
+.gjs-cv-canvas{background:#10151a}.gjs-sm-sector .gjs-sm-title,.gjs-layer-title{background:#252e38}
+#toast{position:fixed;top:62px;right:18px;background:#26323a;border:1px solid #4a5b67;color:white;padding:12px 16px;z-index:10000;max-width:420px;display:none}
+@media(max-width:750px){header{gap:7px;padding:0 7px}.brand{font-size:11px}#status{display:none}button,a.action,select{padding:7px}}
+</style></head><body>
+<header><div class="brand"><span>Ⅲ</span> MATT HOPEN <span>/ GRAPESJS</span></div>
+<select id="page" aria-label="Page"><option value="home">Home</option></select>
+<button id="reload" title="Reload selected page">Reload page</button>
+<div class="grow"></div><span id="status">Loading portfolio…</span>
+<a class="action" href="./" title="Return to CMS">CMS</a><a class="action" href="../" target="_blank" rel="noopener">View site ↗</a>
+<button class="primary" id="publish">Publish to GitHub</button></header>
+<div id="editor"></div><div id="toast" role="status" aria-live="polite"></div>
+<script src="https://unpkg.com/grapesjs@0.22.14/dist/grapes.min.js"></script>
+<script src="./config.js"></script>
+<script>
+(async()=>{'use strict';
+const API=(window.MATT_HOPEN_API||'').replace(/\/$/,'');
+const $=id=>document.getElementById(id), status=$('status'), toast=$('toast');
+let token=sessionStorage.getItem('mh_admin_session')||'';
+let current='home', source=null, editor=null, loading=false;
+function notify(message,error=false){toast.textContent=message;toast.style.borderColor=error?'#ff7d7d':'#a4f1d5';toast.style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.style.display='none',9000)}
+async function auth(force=false){
+ if(force){token='';sessionStorage.removeItem('mh_admin_session')}
+ if(token)return token;
+ const username=prompt('CMS username','matthopen');if(!username)throw Error('Sign-in cancelled');
+ const password=prompt('CMS password');if(!password)throw Error('Sign-in cancelled');
+ const res=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+ const data=await res.json();if(!res.ok)throw Error(data.error||'Login failed');
+ token=data.token;sessionStorage.setItem('mh_admin_session',token);return token;
+}
+function setPageOptions(pages){
+ const selected=$('page').value;
+ $('page').innerHTML='';
+ for(const p of pages){const option=document.createElement('option');option.value=p.id;option.textContent=p.title||p.name||p.id;$('page').appendChild(option)}
+ if(pages.some(p=>p.id===selected))$('page').value=selected;
+}
+async function discoverPages(){
+ try{const r=await fetch('../site.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('site.json unavailable');const data=await r.json();if(Array.isArray(data.pages)&&data.pages.length)setPageOptions(data.pages)}catch(e){console.warn(e)}
+}
+function pickPage(documentNode){
+ const site=documentNode.querySelector('#site');
+ const nav=documentNode.querySelector('#nav');
+ const brand=documentNode.querySelector('#brand');
+ if(!site)throw Error('Could not find #site in the published website');
+ return {site:site.innerHTML,nav:nav?.innerHTML||'',brand:brand?.innerHTML||'',css:[...documentNode.querySelectorAll('style')].filter(el=>el.id!=='mattBuilderCSS').map(el=>el.textContent).join('\n'),links:[...documentNode.querySelectorAll('link[rel="stylesheet"]')].map(x=>x.href),builderCSS:documentNode.querySelector('#mattBuilderCSS')?.textContent||''};
+}
+async function loadPage(pageId){
+ if(loading)return;
+ loading=true;status.textContent='Loading '+pageId+'…';
+ try{
+ const url=new URL('../?builder=1#/'+encodeURIComponent(pageId),location.href);
+ // Fetch the real published HTML and the persisted builder override for this page.
+ const r=await fetch('../index.html?builder='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw Error('Could not load the website');
+ const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+ source=pickPage(doc);
+ let content=source.site, extraCss=source.builderCSS;
+ try{const p=await fetch('../builder-pages/'+encodeURIComponent(pageId)+'.json?v='+Date.now(),{cache:'no-store'});
+ if(p.ok){const saved=await p.json();if(saved.page===pageId&&saved.siteHtml){content=saved.siteHtml;extraCss=saved.css||'';source.nav=saved.navHtml||source.nav;source.brand=saved.brandHtml||source.brand}}}catch(e){console.warn('No saved builder page',e)}
+ current=pageId;
+ editor.setComponents(content);
+ editor.setStyle(extraCss);
+ const frame=editor.Canvas.getFrameEl();
+ const frameDoc=frame?.contentDocument;
+ if(frameDoc){
+ const head=frameDoc.head;
+ for(const href of source.links){const link=frameDoc.createElement('link');link.rel='stylesheet';link.href=href;head.appendChild(link)}
+ const style=frameDoc.createElement('style');style.textContent=source.css;head.appendChild(style);
+ }
+ status.textContent='Editing '+pageId+' · select any element to change it';
+ }catch(e){status.textContent='Load failed';notify(e.message,true)}finally{loading=false}
+}
+async function publish(){
+ const btn=$('publish');btn.disabled=true;btn.textContent='Publishing…';
+ try{
+ if(!API)throw Error('Publishing API is not configured');
+ if(!editor||!source)throw Error('Editor not ready');
+ const payload={page:current,siteHtml:editor.getHtml(),navHtml:source.nav,brandHtml:source.brand,css:editor.getCss()};
+ if(!payload.siteHtml.trim())throw Error('Page content is empty');
+ if(payload.siteHtml.length>500000||payload.css.length>80000)throw Error('Page exceeds publisher size limits');
+ await auth();
+ async function send(){return fetch(API+'/publish-builder',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload)})}
+ let r=await send();if(r.status===401){await auth(true);r=await send()}
+ const data=await r.json();if(!r.ok)throw Error(data.error||'Publish failed');
+ status.textContent='Published '+current;notify('Published to GitHub. GitHub Pages may take a moment to update.');
+ }catch(e){notify(e.message,true);status.textContent='Publish failed'}finally{btn.disabled=false;btn.textContent='Publish to GitHub'}
+}
+if(!window.grapesjs){notify('GrapesJS could not load. Check your connection.',true);return}
+editor=grapesjs.init({
+ container:'#editor',height:'100%',width:'auto',fromElement:false,storageManager:false,
+ selectorManager:{componentFirst:true},noticeOnUnload:true,
+ canvas:{styles:[],scripts:[]},
+ deviceManager:{devices:[{name:'Desktop',width:''},{name:'Tablet',width:'768px',widthMedia:'900px'},{name:'Mobile',width:'390px',widthMedia:'480px'}]},
+ blockManager:{blocks:[
+ {id:'heading',label:'Heading',category:'Basic',content:'<h2>Heading</h2>'},
+ {id:'paragraph',label:'Text',category:'Basic',content:'<p>Add your text here.</p>'},
+ {id:'image',label:'Image',category:'Media',content:{type:'image'}},
+ {id:'video',label:'Video',category:'Media',content:{type:'video'}},
+ {id:'button',label:'Button',category:'Basic',content:'<a href="#" class="button">Button</a>'},
+ {id:'divider',label:'Divider',category:'Basic',content:'<hr>'},
+ {id:'section',label:'Section',category:'Layout',content:'<section style="padding:60px 20px"><h2>New section</h2><p>Start here.</p></section>'},
+ {id:'columns',label:'Two columns',category:'Layout',content:'<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px"><div>Left column</div><div>Right column</div></div>'},
+ {id:'gallery',label:'Image grid',category:'Layout',content:'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><img src="https://placehold.co/600x450?text=Artwork+1"><img src="https://placehold.co/600x450?text=Artwork+2"><img src="https://placehold.co/600x450?text=Artwork+3"></div>'}
+ ]}
+});
+editor.on('update',()=>{if(!loading)status.textContent='Unpublished changes · '+current});
+$('page').addEventListener('change',()=>{if(editor.getDirtyCount()&&!confirm('Load another page? Unpublished changes will be lost.')){$('page').value=current;return}loadPage($('page').value)});
+$('reload').addEventListener('click',()=>{if(editor.getDirtyCount()&&!confirm('Reload page and discard unpublished changes?'))return;loadPage(current)});
+$('publish').addEventListener('click',publish);
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();publish()}});
+await discoverPages();await loadPage($('page').value);
+})();
+</script></body></html>

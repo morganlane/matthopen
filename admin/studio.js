@@ -71,7 +71,7 @@ function enhancePreview(){
  const source=(sec)=>{
   const html=sec.type==='html';
   openModal(html?'Edit HTML':'Section source','Inspect the rendered section or convert it into editable HTML.','<div class="field"><label>HTML</label><textarea id="mhSource" style="min-height:290px;font:12px/1.5 monospace" '+(html?'':'readonly')+'></textarea></div><button class="primary" id="mhApplySource">'+(html?'Apply HTML':'Convert to HTML component')+'</button>');
-  const input=$('#mhSource');input.value=html?sec.html||'':d.querySelector('#site .section[data-id="'+CSS.escape(sec.id)+'"]')?.outerHTML||'';
+  const input=$('#mhSource');input.value=html?sec.html||'':(()=>{const original=d.querySelector('#site .section[data-id="'+CSS.escape(sec.id)+'"]');if(!original)return '';const clone=original.cloneNode(true);clone.querySelectorAll('.mhHoverBar,.mhHoverLabel,.mhResize,.edit-handle').forEach(x=>x.remove());return clone.innerHTML})();
   $('#mhApplySource').onclick=()=>{const value=input.value;change(()=>{sec.type='html';sec.html=value;sec.title='Custom HTML';sec.body=''});closeModal()}
  };
  for(const el of d.querySelectorAll('#site .section')){

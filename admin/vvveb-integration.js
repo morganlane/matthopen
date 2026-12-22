@@ -4,8 +4,8 @@
 (()=>{'use strict';
 const $=q=>document.querySelector(q);
 const categories=[
- ['Basic',[['Heading','text','H₁'],['Paragraph','text','☷'],['Image','image','▧'],['Link','links','↗']]],
- ['Layout',[['Section','text','▣'],['Hero','hero','▤'],['Columns','columns','◫'],['Gallery','gallery','▦']]],
+ ['Basic',[['Heading','heading','H₁'],['Paragraph','paragraph','☷'],['Image','image','▧'],['Link','links','↗'],['Button','button','▣'],['Quote','quote','❞'],['Divider','divider','―']]],
+ ['Layout',[['12-column grid','grid','▦'],['2 columns','grid2','◫'],['3 columns','grid3','▥'],['4 columns','grid4','▥'],['4 / 8 split','splitgrid','◧'],['Cards','cards','▦'],['Section','text','▣'],['Hero','hero','▤'],['Editorial','editorial','◫'],['Gallery','gallery','▦'],['Spacer','spacer','↕']]],
  ['Media',[['Artwork','image','◩'],['Video','video','▷'],['Slideshow','gallery','▥']]],
  ['Advanced',[['Custom HTML','html','⌘'],['Navigation','links','☰']]]
 ];
@@ -58,7 +58,7 @@ function applyTabs(){
    if(node.classList.contains('subheading'))group=classify(node.textContent,mode);
    if(node.classList.contains('eyebrow')||node.tagName==='H2'||(node.tagName==='P'&&!node.closest('.field')))group='content';
    // Match the native inspector's content/style/advanced groups without removing event listeners.
-   const explicit=node.dataset.mhTab;node.classList.toggle('vv-tab-hidden',explicit?explicit!=='all'&&explicit!==currentTab:group!==currentTab);
+   const explicit=node.dataset.mhTab;node.classList.toggle('vv-tab-hidden',explicit?explicit==='content-style'?currentTab==='advanced':explicit!=='all'&&explicit!==currentTab:group!==currentTab);
   }
   tabs.querySelectorAll('[data-vv-tab]').forEach(btn=>{
    btn.classList.toggle('active',btn.dataset.vvTab===currentTab);

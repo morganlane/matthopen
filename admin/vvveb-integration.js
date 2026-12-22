@@ -58,7 +58,7 @@ function applyTabs(){
    if(node.classList.contains('subheading'))group=classify(node.textContent,mode);
    if(node.classList.contains('eyebrow')||node.tagName==='H2'||(node.tagName==='P'&&!node.closest('.field')))group='content';
    // Match the native inspector's content/style/advanced groups without removing event listeners.
-   node.classList.toggle('vv-tab-hidden',group!==currentTab);
+   const explicit=node.dataset.mhTab;node.classList.toggle('vv-tab-hidden',explicit?explicit!=='all'&&explicit!==currentTab:group!==currentTab);
   }
   tabs.querySelectorAll('[data-vv-tab]').forEach(btn=>{
    btn.classList.toggle('active',btn.dataset.vvTab===currentTab);

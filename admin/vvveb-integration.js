@@ -8,6 +8,7 @@ const categories=[
  ['Basic',[['Heading','heading','H₁'],['Paragraph','paragraph','☷'],['Image','image','▧'],['Link','links','↗'],['Button','button','▣'],['Quote','quote','❞'],['Divider','divider','―']]],
  ['Layout',[['Vertical group','stack','☷'],['Horizontal row','row','◫'],['12-column grid','grid','▦'],['2 columns','grid2','◫'],['3 columns','grid3','▥'],['4 columns','grid4','▥'],['4 / 8 split','splitgrid','◧'],['Cards','cards','▦'],['Section','text','▣'],['Hero','hero','▤'],['Editorial','editorial','◫'],['Gallery','gallery','▦'],['Spacer','spacer','↕']]],
  ['Media',[['Artwork','image','◩'],['Video','video','▷'],['Slideshow','gallery','▥']]],
+ ['Radix Themes',[["Button","radix-button","▣"],["Badge","radix-badge","●"],["Card","radix-card","▤"],["Callout","radix-callout","ⓘ"],["Text field","radix-textfield","▭"],["Checkbox","radix-checkbox","☑"],["Switch","radix-switch","⏼"],["Slider","radix-slider","↔"],["Separator","radix-separator","―"]]],
  ['Advanced',[['Custom HTML','html','⌘'],['Navigation','links','☰']]]
 ];
 const library=$('#vvComponents'),search=$('#vvSearch'),inspector=$('#inspector');
@@ -18,7 +19,7 @@ function renderComponents(filter=''){
  library.innerHTML=categories.map(([category,items])=>{
   const matches=items.filter(([name,type])=>!q||(name+' '+category+' '+type).toLowerCase().includes(q));
   if(!matches.length)return '';
-  return '<details class="vv-category" '+(q||category==='Basic'||category==='Layout'?'open':'')+'><summary>'+category+'</summary><div class="vv-grid">'+matches.map(([name,type,icon])=>'<button type="button" draggable="true" class="vv-component" data-vv-component="'+escapeHTML(type)+'" title="Add '+escapeHTML(name)+'"><span class="vv-icon">'+icon+'</span><small>'+escapeHTML(name)+'</small></button>').join('')+'</div></details>'
+  return '<details class="vv-category" '+(q||category==='Basic'||category==='Layout'||category==='Radix Themes'?'open':'')+'><summary>'+category+'</summary><div class="vv-grid">'+matches.map(([name,type,icon])=>'<button type="button" draggable="true" class="vv-component" data-vv-component="'+escapeHTML(type)+'" title="Add '+escapeHTML(name)+'"><span class="vv-icon">'+icon+'</span><small>'+escapeHTML(name)+'</small></button>').join('')+'</div></details>'
  }).join('');
  library.querySelectorAll('[data-vv-component]').forEach(btn=>{
   btn.addEventListener('click',()=>addComponent(btn.dataset.vvComponent));

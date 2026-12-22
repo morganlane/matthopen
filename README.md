@@ -26,3 +26,7 @@ Every Publish writes a GitHub commit with the entered change notes. History show
 ## Radix Themes in Studio
 
 Open the Components panel and expand **Radix Themes**. Drag or click a Button, Badge, Card, Callout, Text field, Checkbox, Switch, Slider, or Separator. Set label/heading and component content in Content, then set accent, appearance, radius, size, and variant under Style. These are native section models and use the same draft, undo, preview, duplication and publishing flow as existing blocks. Input controls are standalone UI elements (not a form submission service); buttons can link to a destination. Radix Themes 3.2.1 and React 18.3.1 are loaded from pinned browser CDN URLs only when a page contains a Radix section, so the existing no-build GitHub Pages setup stays unchanged. Native fallback controls are used if the library fails to load. The existing portfolio content is not modified.
+
+## Studio revamp release candidate
+
+See [STUDIO_REVAMP.md](STUDIO_REVAMP.md) for the Carbon-based shell, rich text toolbar, Craft.js layer organizer, local browser tests, and deployment gates. The existing renderer remains compatible with existing published content.

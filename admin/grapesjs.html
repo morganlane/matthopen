@@ -66,7 +66,7 @@ async function loadPage(pageId){
    const ready=new Promise((resolve,reject)=>{
      preview.onload=()=>resolve();
      preview.onerror=()=>reject(Error('The portfolio page failed to load'));
-     setTimeout(()=>reject(Error('The portfolio preview timed out')),15000);
+     const timeout=setTimeout(()=>reject(Error('The portfolio preview timed out')),15000);preview.addEventListener('load',()=>clearTimeout(timeout),{once:true});
    });
    document.body.appendChild(preview);
    preview.src='../?grapes-source='+Date.now()+'#/'+encodeURIComponent(pageId);
@@ -79,7 +79,7 @@ async function loadPage(pageId){
      if(doc?.querySelector('#site .section') && doc.querySelector('#nav a'))break;
      await wait(150);
    }
-   await wait(650);
+   await wait(900);
    doc=preview.contentDocument;
    if(!doc?.querySelector('#site'))throw Error('The actual website did not render #site');
    source=pickPage(doc);
@@ -117,8 +117,10 @@ async function loadPage(pageId){
      frameDoc.head.appendChild(style);
    }
    editor.clearDirtyCount();
+   const missing=[...frameDoc?.querySelectorAll('img')||[]].filter(img=>!img.complete||img.naturalWidth===0);
+   if(missing.length)notify(missing.length+' artwork image(s) may be unavailable at their original URL. Select an image to replace its source.',true);
    status.textContent='Editing actual website · '+pageId+' · click an element to customize';
- }catch(e){status.textContent='Website load failed';notify(e.message,true);console.error(e)}
+ }catch(e){status.textContent='Website load failed — see error';notify('Unable to load '+pageId+': '+e.message+'. Check the browser console for details.',true);console.error(e)}
  finally{preview?.remove();loading=false}
 }
 async function publish(){

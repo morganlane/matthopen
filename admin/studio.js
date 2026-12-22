@@ -160,7 +160,7 @@ function enhancePreview(){
    const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
    edit.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><strong style="font-size:12px">◈ '+safe(type)+'</strong><button id="mhCloseElement" type="button" style="border:0;background:transparent;cursor:pointer">×</button></div>'+
     (contentField?'<label style="font-size:11px">Content / Source</label>'+(type==='Text'?'<textarea id="mhElementValue" rows="4" style="width:100%;margin:7px 0"></textarea>':'<input id="mhElementValue" style="width:100%;margin:7px 0" />'):'<p style="font-size:11px">Select the parent section to edit its content.</p>')+
-    (node.tagName==='A'?'<label style="font-size:11px">Link destination</label><input id="mhElementHref" style="width:100%;margin:7px 0">':'')+
+    (node.tagName==='A'&&navIndex<0?'<label style="font-size:11px">Link destination</label><input id="mhElementHref" style="width:100%;margin:7px 0">':'')+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label style="font-size:11px">Text color<input type="color" id="mhElementColor" style="width:100%;height:38px"></label><label style="font-size:11px">Font size<input type="number" min="6" max="250" id="mhElementFont" style="width:100%;height:38px"></label></div>'+
     '<div style="display:flex;gap:6px;margin-top:10px"><button type="button" id="mhElementContent" class="smallbutton">Content</button><button type="button" id="mhElementStyle" class="smallbutton">Style</button></div>';
    panel.prepend(edit);
@@ -184,7 +184,7 @@ function enhancePreview(){
     })
    };
    input?.addEventListener('change',updateValue);
-   href?.addEventListener('change',()=>{const value=href.value;commit(()=>{if(navIndex>=0){const dest=value.match(/^#\/([^/]+)/);if(dest&&site.pages.some(x=>x.id===dest[1])){const target=site.pages[navIndex];target.id=dest[1]}}else if(linkIndex>=0)sec.links[linkIndex].url=value})});
+   href?.addEventListener('change',()=>{const value=href.value;commit(()=>{if(linkIndex>=0)sec.links[linkIndex].url=value})});
    color.addEventListener('change',()=>{const value=color.value;commit(()=>{if(sec){sec.style??={};sec.style[type==='Heading'?'titleColor':type==='Text'?'bodyColor':'color']=value}else site.global.color=value})});
    font.addEventListener('change',()=>{const value=Number(font.value);commit(()=>{if(sec){sec.style??={};sec.style.fontSize=value}else site.global.navSize=value})});
    edit.querySelector('#mhCloseElement').onclick=()=>{edit.remove();node.classList.remove('mh-element-selected');tools.style.display='none'};

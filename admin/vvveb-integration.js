@@ -4,8 +4,9 @@
 (()=>{'use strict';
 const $=q=>document.querySelector(q);
 const categories=[
+ ['Featured sections',[['Editorial hero','museumhero','▤'],['Studio feature','splitfeature','◫'],['Collection cards','artcards','▦'],['Dark statement','darkstatement','◈'],['Exhibition','exhibition','▧'],['Studio journal','journal','▤'],['Artist biography','biography','◫'],['Contact CTA','contactcta','↗'],['Creative process','process','▥'],['Inquiry','inquiry','☷'],['Gallery feature','minimalgallery','▦'],['Editorial quote','quoteeditorial','❞']]],
  ['Basic',[['Heading','heading','H₁'],['Paragraph','paragraph','☷'],['Image','image','▧'],['Link','links','↗'],['Button','button','▣'],['Quote','quote','❞'],['Divider','divider','―']]],
- ['Layout',[['12-column grid','grid','▦'],['2 columns','grid2','◫'],['3 columns','grid3','▥'],['4 columns','grid4','▥'],['4 / 8 split','splitgrid','◧'],['Cards','cards','▦'],['Section','text','▣'],['Hero','hero','▤'],['Editorial','editorial','◫'],['Gallery','gallery','▦'],['Spacer','spacer','↕']]],
+ ['Layout',[['Vertical group','stack','☷'],['Horizontal row','row','◫'],['12-column grid','grid','▦'],['2 columns','grid2','◫'],['3 columns','grid3','▥'],['4 columns','grid4','▥'],['4 / 8 split','splitgrid','◧'],['Cards','cards','▦'],['Section','text','▣'],['Hero','hero','▤'],['Editorial','editorial','◫'],['Gallery','gallery','▦'],['Spacer','spacer','↕']]],
  ['Media',[['Artwork','image','◩'],['Video','video','▷'],['Slideshow','gallery','▥']]],
  ['Advanced',[['Custom HTML','html','⌘'],['Navigation','links','☰']]]
 ];

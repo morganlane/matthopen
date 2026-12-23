@@ -15,7 +15,8 @@
     "contentWidth": 1100,
     "fullWidth": false,
     "customCSS": "",
-    "brandWeight": 900
+    "brandWeight": 900,
+    "navWeight": 700
   },
   "githubEndpoint": "",
   "pages": [

@@ -1,26 +1,11 @@
 {
-  "name": "matthopen-studio",
-  "version": "1.0.0",
-  "description": "This repository contains a public portfolio and an authenticated admin editor.",
-  "main": "index.js",
+  "name": "matthopen-webstudio",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.14.4",
   "scripts": {
-    "build:craft": "esbuild admin/src/craft-panel.jsx --bundle --minify --format=iife --define:process.env.NODE_ENV=\\\"production\\\" --outfile=admin/vendor/craft-panel.js",
-    "test": "python tests/rich_toolbar_test.py && python tests/studio_browser_test.py",
-    "build:icons": "node admin/src/build-icons.cjs",
-    "build": "npm run build:craft && npm run build:icons"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "@carbon/react": "1.123.0",
-    "@craftjs/core": "0.2.12",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
-  },
-  "devDependencies": {
-    "vite": "6.1.0"
-  },
-  "private": true
+    "webstudio:install": "cd webstudio && corepack pnpm@9.14.4 install --frozen-lockfile",
+    "webstudio:dev": "cd webstudio && corepack pnpm@9.14.4 dev:local",
+    "webstudio:build": "cd webstudio && corepack pnpm@9.14.4 --filter=@webstudio-is/builder build"
+  }
 }

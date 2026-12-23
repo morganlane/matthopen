@@ -1,0 +1,3 @@
+[submodule "webstudio"]
+	path = webstudio
+	url = https://github.com/webstudio-is/webstudio.git

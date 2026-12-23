@@ -14,7 +14,8 @@
     "logoWidth": 170,
     "contentWidth": 1100,
     "fullWidth": false,
-    "customCSS": ""
+    "customCSS": "",
+    "brandWeight": 900
   },
   "githubEndpoint": "",
   "pages": [

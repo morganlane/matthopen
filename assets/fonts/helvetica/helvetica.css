@@ -1,0 +1,44 @@
+/* User-supplied Helvetica family. Keep every face local so editor and published output match. */
+@font-face {
+  font-family: "Matt Helvetica";
+  src: url("./Helvetica.woff") format("woff");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Matt Helvetica";
+  src: url("./helvetica-light-587ebe5a59211.woff") format("woff");
+  font-style: normal;
+  font-weight: 100 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Matt Helvetica";
+  src: url("./Helvetica-Bold.woff") format("woff");
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Matt Helvetica";
+  src: url("./Helvetica-Oblique.woff") format("woff");
+  font-style: italic oblique;
+  font-weight: 100 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Matt Helvetica";
+  src: url("./Helvetica-BoldOblique.woff") format("woff");
+  font-style: italic oblique;
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+:root {
+  --mh-helvetica: "Matt Helvetica", Helvetica, Arial, sans-serif;
+}
